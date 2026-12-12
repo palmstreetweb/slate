@@ -151,6 +151,11 @@
   font-weight: 500;
   color: var(--slate-text);
   text-transform: var(--slate-transform);
+  /* One line: the bar is absolute, so a wrapped name ran over the step badge. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 [data-slate-forms][data-theme-name='swiss'] .slate-brand {
@@ -210,6 +215,8 @@
   transition: opacity 0.15s ease-out;
   padding: 4px 8px;
   text-transform: var(--slate-transform);
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 [data-slate-forms] .slate-back:hover,
