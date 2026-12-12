@@ -39,3 +39,4 @@ supabase/.temp/
 
 # Workflow agent worktrees
 .claude/worktrees/
+.neon
