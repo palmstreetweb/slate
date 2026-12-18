@@ -47,9 +47,7 @@ import { enableSafeAreaViewport } from './_admin/mobile/viewport.js';
 import { detectAdminUiTheme } from './_admin/adminUiTheme.js';
 import { initSentry, sentryRootOptions } from './sentry.js';
 
-import './_admin/slateChromeTokens.css';
-import '@/styles/toggle.css';
-import './_admin/publicChrome.css';
+// Base chrome (tokens, toggle, publicChrome.css) loads in main.tsx: see there.
 import './_admin/_adminTheme.css';
 import './_admin/slateMotion.css';
 import './_admin/delight/delight.css';
