@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Form } from '@/index.js';
 import { decodePortableSchema } from '../portableShare.js';
 import { sanitizeUntrustedSchema } from '../sanitizeUntrustedSchema.js';
@@ -93,7 +93,7 @@ export function PublicRespond({ token }: Props) {
   const saved = useRef(new Set<string>());
 
   const pageTitle = payload && payload !== 'preview' ? payload.name : undefined;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const prev = document.title;
     document.title = pageTitle || 'Form';
     return () => {

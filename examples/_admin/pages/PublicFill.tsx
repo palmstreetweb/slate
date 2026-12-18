@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Form } from '@/index.js';
 import type { Answers } from '@/index.js';
 import {
@@ -141,7 +141,7 @@ export function PublicFill({ slug }: Props) {
 
   // Never leave the studio's "Slate" title on a respondent's browser tab.
   const pageTitle = form?.name ?? gate?.name ?? closed?.name;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const prev = document.title;
     document.title = pageTitle || 'Form';
     return () => {
