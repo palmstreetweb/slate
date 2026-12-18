@@ -540,9 +540,48 @@
   }
 }
 
-@keyframes slate-aurora-in {
-  from {
-    opacity: 0;
+/* The glow color glides between steps only when registered as a color. */
+@property --slate-glow-col {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+/* One slow breath per step (Aurora, ADR-076): out and back, then rest.
+   Two identical copies, so a new step restarts it without a remount. */
+@keyframes slate-aurora-breath-0 {
+  50% {
+    transform: translate(3%, -2.5%) scale(1.06);
+  }
+}
+
+@keyframes slate-aurora-breath-1 {
+  50% {
+    transform: translate(-2.5%, 3%) scale(0.95);
+  }
+}
+
+@keyframes slate-aurora-breath-2 {
+  50% {
+    transform: translate(2%, 2.5%);
+  }
+}
+
+@keyframes slate-aurora-breath-0b {
+  50% {
+    transform: translate(3%, -2.5%) scale(1.06);
+  }
+}
+
+@keyframes slate-aurora-breath-1b {
+  50% {
+    transform: translate(-2.5%, 3%) scale(0.95);
+  }
+}
+
+@keyframes slate-aurora-breath-2b {
+  50% {
+    transform: translate(2%, 2.5%);
   }
 }
 
@@ -649,8 +688,8 @@
 
   [data-slate-forms][data-theme-name='midnight']:not([data-reduced-motion]) .slate-confetti-piece,
   [data-slate-forms][data-theme-name='sunset']:not([data-reduced-motion]) .slate-confetti-piece {
-    animation: slate-confetti-float 1600ms cubic-bezier(0.2, 0.7, 0.3, 1)
-      var(--slate-cf-delay, 0ms) both;
+    animation: slate-confetti-float 1600ms cubic-bezier(0.2, 0.7, 0.3, 1) var(--slate-cf-delay, 0ms)
+      both;
   }
 
   /* Terminal: pixels rise in hard steps, like a redraw. */
@@ -666,8 +705,8 @@
   }
 
   [data-slate-forms]:not([data-reduced-motion]) .slate-deco-star {
-    animation: slate-deco-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1)
-      var(--slate-draw-delay, 0ms) backwards;
+    animation: slate-deco-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--slate-draw-delay, 0ms)
+      backwards;
   }
 
   [data-slate-forms]:not([data-reduced-motion]) .slate-decoration--complete .slate-deco-star {
@@ -686,13 +725,40 @@
   }
 
   [data-slate-forms]:not([data-reduced-motion]) .slate-deco-bloom {
-    animation: slate-deco-bloom 820ms cubic-bezier(0.34, 1.4, 0.64, 1)
-      var(--slate-draw-delay, 0ms) backwards;
+    animation: slate-deco-bloom 820ms cubic-bezier(0.34, 1.4, 0.64, 1) var(--slate-draw-delay, 0ms)
+      backwards;
   }
 
-  [data-slate-forms]:not([data-reduced-motion]) .slate-deco-fade-in {
-    animation: slate-aurora-in 800ms ease-out both;
-    will-change: opacity;
+  /* Aurora: glide to the step's spots (1.8s), then one breath (< 5s). */
+  [data-slate-forms]:not([data-reduced-motion]) .slate-aurora-glow {
+    transition:
+      transform 1800ms cubic-bezier(0.45, 0, 0.2, 1),
+      opacity 1800ms cubic-bezier(0.45, 0, 0.2, 1),
+      --slate-glow-col 1800ms cubic-bezier(0.45, 0, 0.2, 1);
+  }
+
+  [data-slate-forms]:not([data-reduced-motion]) .slate-aurora-breath--0a {
+    animation: slate-aurora-breath-0 4600ms ease-in-out;
+  }
+
+  [data-slate-forms]:not([data-reduced-motion]) .slate-aurora-breath--0b {
+    animation: slate-aurora-breath-0b 4600ms ease-in-out;
+  }
+
+  [data-slate-forms]:not([data-reduced-motion]) .slate-aurora-breath--1a {
+    animation: slate-aurora-breath-1 4900ms ease-in-out;
+  }
+
+  [data-slate-forms]:not([data-reduced-motion]) .slate-aurora-breath--1b {
+    animation: slate-aurora-breath-1b 4900ms ease-in-out;
+  }
+
+  [data-slate-forms]:not([data-reduced-motion]) .slate-aurora-breath--2a {
+    animation: slate-aurora-breath-2 4300ms ease-in-out;
+  }
+
+  [data-slate-forms]:not([data-reduced-motion]) .slate-aurora-breath--2b {
+    animation: slate-aurora-breath-2b 4300ms ease-in-out;
   }
 
   [data-slate-forms]:not([data-reduced-motion]) .slate-deco-scene > * {

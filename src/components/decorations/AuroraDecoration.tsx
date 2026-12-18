@@ -1,163 +1,110 @@
 /**
- * Aurora decoration — soft, blurred gradient blobs that recompose on every
- * step, giving gradient/dark themes a calm shifting backdrop. Same per-step
- * model as SwissDecoration: an array of scenes indexed by step.
+ * Aurora decoration — soft gradient glows behind gradient/dark themes
+ * (Sunset, Midnight), one composition per step.
  *
- * Fills read the `--slate-deco-1/2/3` tokens (defined per theme + mode in
- * src/styles/tokens.css) so light/dark each get an appropriate palette.
+ * Drift + breathe (2026-12-18, ADR-076): three persistent glows glide to the
+ * next step's spots, sizes and colors (1.8s), then take one slow breath
+ * (under 5s, WCAG 2.2.2: no motion that runs on by itself) and rest. Before,
+ * whole pictures cross-faded: both showed at once, then the old one vanished
+ * with a pop. Each glow is a radial gradient on an HTML layer, so only
+ * transform, opacity and one registered color animate: no blur is redrawn.
+ * Calm motion: the glows just move, with no transition or breath.
  *
- * Cross-fade (ADR-059): on a step change the previous scene stays underneath
- * while the new one fades in over it, then the old layer is dropped. Each
- * scene is its own <svg>, so the blur is rasterised once and only the
- * layer's opacity animates (compositor-only). Calm motion swaps instantly.
+ * Fills read the `--slate-deco-1/2/3` tokens (per theme + mode, tokens.css).
  */
 
 'use client';
 
-import { useEffect, useState, type ReactElement } from 'react';
-import { useReducedMotion } from '@/hooks/useReducedMotion.js';
+import type { CSSProperties } from 'react';
 
-const A = 'var(--slate-deco-1)';
-const B = 'var(--slate-deco-2)';
-const C = 'var(--slate-deco-3)';
+type Glow = { x: number; y: number; r: number; c: 1 | 2 | 3; o: number };
 
 /**
- * Each scene is a set of large, soft circles blurred into glows, one per step:
- * 0 is the welcome (calm, two distant glows), 7 the thanks (a single warm hero
- * glow). Comments stay out of the array: inside it they ship in the bundle.
+ * One composition per step, on a 1080-unit square that covers the screen:
+ * 0 the welcome (two distant glows), 7 the thanks (one warm hero glow).
  */
-const SCENES: ReadonlyArray<() => ReactElement> = [
-  () => (
-    <>
-      <circle cx="850" cy="220" r="360" fill={A} opacity="0.55" />
-      <circle cx="180" cy="920" r="300" fill={B} opacity="0.45" />
-    </>
-  ),
-  () => (
-    <>
-      <circle cx="180" cy="200" r="320" fill={B} opacity="0.5" />
-      <circle cx="950" cy="780" r="380" fill={C} opacity="0.45" />
-    </>
-  ),
-  () => (
-    <>
-      <circle cx="540" cy="-40" r="340" fill={A} opacity="0.5" />
-      <circle cx="120" cy="640" r="260" fill={C} opacity="0.4" />
-      <circle cx="980" cy="980" r="240" fill={B} opacity="0.4" />
-    </>
-  ),
-  () => (
-    <>
-      <circle cx="1000" cy="120" r="300" fill={B} opacity="0.5" />
-      <circle cx="60" cy="540" r="360" fill={A} opacity="0.5" />
-    </>
-  ),
-  () => (
-    <>
-      <circle cx="300" cy="300" r="280" fill={C} opacity="0.45" />
-      <circle cx="860" cy="620" r="360" fill={A} opacity="0.5" />
-    </>
-  ),
-  () => (
-    <>
-      <circle cx="540" cy="980" r="380" fill={B} opacity="0.5" />
-      <circle cx="940" cy="180" r="260" fill={C} opacity="0.4" />
-    </>
-  ),
-  () => (
-    <>
-      <circle cx="120" cy="120" r="300" fill={A} opacity="0.5" />
-      <circle cx="980" cy="980" r="340" fill={B} opacity="0.45" />
-      <circle cx="560" cy="520" r="200" fill={C} opacity="0.35" />
-    </>
-  ),
-  () => (
-    <>
-      <circle cx="540" cy="360" r="420" fill={A} opacity="0.55" />
-      <circle cx="540" cy="980" r="280" fill={C} opacity="0.4" />
-    </>
-  ),
+const SCENES: ReadonlyArray<ReadonlyArray<Glow>> = [
+  [
+    { x: 850, y: 220, r: 360, c: 1, o: 0.55 },
+    { x: 180, y: 920, r: 300, c: 2, o: 0.45 },
+  ],
+  [
+    { x: 180, y: 200, r: 320, c: 2, o: 0.5 },
+    { x: 950, y: 780, r: 380, c: 3, o: 0.45 },
+  ],
+  [
+    { x: 540, y: -40, r: 340, c: 1, o: 0.5 },
+    { x: 120, y: 640, r: 260, c: 3, o: 0.4 },
+    { x: 980, y: 980, r: 240, c: 2, o: 0.4 },
+  ],
+  [
+    { x: 1000, y: 120, r: 300, c: 2, o: 0.5 },
+    { x: 60, y: 540, r: 360, c: 1, o: 0.5 },
+  ],
+  [
+    { x: 300, y: 300, r: 280, c: 3, o: 0.45 },
+    { x: 860, y: 620, r: 360, c: 1, o: 0.5 },
+  ],
+  [
+    { x: 540, y: 980, r: 380, c: 2, o: 0.5 },
+    { x: 940, y: 180, r: 260, c: 3, o: 0.4 },
+  ],
+  [
+    { x: 120, y: 120, r: 300, c: 1, o: 0.5 },
+    { x: 980, y: 980, r: 340, c: 2, o: 0.45 },
+    { x: 560, y: 520, r: 200, c: 3, o: 0.35 },
+  ],
+  [
+    { x: 540, y: 360, r: 420, c: 1, o: 0.55 },
+    { x: 540, y: 980, r: 280, c: 3, o: 0.4 },
+  ],
 ];
+
+/** The glow's box, in square units; each glow scales it to its own size. */
+const BASE = 1040;
+
+function sceneAt(step: number): ReadonlyArray<Glow> {
+  return SCENES[((step % SCENES.length) + SCENES.length) % SCENES.length]!;
+}
+
+function glowVars(g: Glow): CSSProperties {
+  return {
+    // A blurred circle of radius r reached about r + 160 (blur 80).
+    ['--slate-glow-x' as string]: String((g.x / 1080) * 100),
+    ['--slate-glow-y' as string]: String((g.y / 1080) * 100),
+    ['--slate-glow-k' as string]: String(((g.r + 160) * 2) / BASE),
+    ['--slate-glow-col' as string]: `var(--slate-deco-${g.c})`,
+    opacity: g.o,
+  };
+}
 
 type Props = {
   /** Index of the current step in the visible-questions list. */
   step: number;
 };
 
-/** Matches the `slate-aurora-in` duration in motion.css, plus a little slack. */
-const FADE_MS = 900;
-
-function sceneIndex(step: number): number {
-  return ((step % SCENES.length) + SCENES.length) % SCENES.length;
-}
-
-function AuroraLayer({
-  index,
-  className,
-  testId,
-}: {
-  index: number;
-  className: string;
-  testId?: string;
-}) {
-  const Scene = SCENES[index]!;
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 1080 1080"
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden="true"
-      {...(testId ? { 'data-testid': testId } : {})}
-    >
-      <defs>
-        <filter id="slate-aurora-blur" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="80" />
-        </filter>
-      </defs>
-      <g filter="url(#slate-aurora-blur)">
-        <Scene />
-      </g>
-    </svg>
-  );
-}
-
 export function AuroraDecoration({ step }: Props) {
-  const index = sceneIndex(step);
-  const reducedMotion = useReducedMotion();
-  const [layers, setLayers] = useState<{ current: number; previous: number | null }>({
-    current: index,
-    previous: null,
-  });
-
-  if (layers.current !== index) {
-    setLayers({ current: index, previous: reducedMotion ? null : layers.current });
-  }
-
-  // Drop the outgoing layer once the new one has faded in.
-  useEffect(() => {
-    if (layers.previous === null) return undefined;
-    const t = window.setTimeout(
-      () => setLayers((l) => ({ current: l.current, previous: null })),
-      FADE_MS,
-    );
-    return () => window.clearTimeout(t);
-  }, [layers]);
-
+  const scene = sceneAt(step);
+  // The breath restarts on each step by swapping between two identical
+  // keyframes (a remount would cut the glide short).
+  const breath = step % 2 === 0 ? 'a' : 'b';
   return (
-    <>
-      {layers.previous !== null && (
-        <AuroraLayer
-          key={`a${layers.previous}`}
-          index={layers.previous}
-          className="slate-decoration"
-        />
-      )}
-      <AuroraLayer
-        key={`a${layers.current}`}
-        index={layers.current}
-        className={`slate-decoration${layers.previous !== null ? ' slate-deco-fade-in' : ''}`}
-        testId="slate-aurora-decoration"
-      />
-    </>
+    <div
+      className="slate-decoration slate-aurora"
+      aria-hidden="true"
+      data-testid="slate-aurora-decoration"
+    >
+      <div className="slate-aurora-sky">
+        {[0, 1, 2].map((j) => {
+          // A two-glow scene parks the third on a neighbor, invisible.
+          const g = scene[j] ?? { ...scene[j % scene.length]!, o: 0 };
+          return (
+            <div key={j} className={`slate-aurora-breath slate-aurora-breath--${j}${breath}`}>
+              <div className="slate-aurora-glow" style={glowVars(g)} />
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
