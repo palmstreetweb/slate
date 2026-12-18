@@ -88,6 +88,9 @@ if (respondent) {
   // Motion gallery (ADR-059): a dev demo with built-in schemas. Its own
   // chunk — no studio, no auth, no Neon.
   void import('./motionApp.js').then((m) => m.mountMotion(root));
+} else if (route.name === 'monoPreview') {
+  // Throwaway Mono overlap switcher (2026-12-18) — delete after merge.
+  void import('./monoPreviewApp.js').then((m) => m.mountMonoPreview(root));
 } else if (isFramed()) {
   // Only public forms are embeddable (ADR-054). The studio never runs inside
   // someone else's page — that would allow clickjacking an owner (audit M-FRAME-1).

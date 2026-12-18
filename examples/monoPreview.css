@@ -1,0 +1,202 @@
+/* Throwaway live preview styles for Mono overlap options — delete after merge. */
+
+.mp-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #111317;
+  color: #f2efe8;
+  font-family:
+    'Inter',
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+.mp-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 18px;
+  background: #181c22;
+  border-bottom: 1px solid #2b313c;
+}
+
+.mp-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.mp-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8f98a6;
+  margin-right: 4px;
+  font-weight: 600;
+}
+
+.mp-pill {
+  border: 1px solid #323946;
+  background: #21262f;
+  color: #e6e2da;
+  border-radius: 7px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.mp-pill:hover {
+  border-color: #6b7688;
+}
+
+.mp-pill--active {
+  background: #f2efe8;
+  color: #15181d;
+  border-color: #f2efe8;
+  font-weight: 600;
+}
+
+.mp-pill--bug.mp-pill--active {
+  background: #e23b2d;
+  color: #ffffff;
+  border-color: #e23b2d;
+}
+
+.mp-note {
+  padding: 10px 18px;
+  background: #14171c;
+  border-bottom: 1px solid #242933;
+  font-size: 13px;
+  color: #b5bcc7;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.mp-note strong {
+  color: #f2efe8;
+}
+
+.mp-viewport-wrap {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+}
+
+.mp-viewport-wrap--desktop {
+  padding: 0;
+}
+
+.mp-frame {
+  width: 100%;
+  min-height: calc(100vh - 104px);
+  overflow: hidden;
+  position: relative;
+}
+
+.mp-frame--phone {
+  width: 375px;
+  min-height: 667px;
+  height: 760px;
+  border-radius: 24px;
+  border: 6px solid #2a303a;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.55);
+  overflow-y: auto;
+}
+
+.mp-frame--phone [data-slate-forms] {
+  min-height: 100%;
+}
+
+.mp-frame--phone [data-slate-forms] .slate-stage {
+  min-height: 100%;
+  padding-top: 72px;
+}
+
+/* ============================================================
+   Shared chrome fix (options 1–4): keep ← back and n / m
+   readable over any backdrop shape, matching .slate-brand.
+   ============================================================ */
+.mp-opt-1 [data-slate-forms][data-has-decoration] .slate-back,
+.mp-opt-2 [data-slate-forms][data-has-decoration] .slate-back,
+.mp-opt-3 [data-slate-forms][data-has-decoration] .slate-back,
+.mp-opt-4 [data-slate-forms][data-has-decoration] .slate-back,
+.mp-opt-1 [data-slate-forms][data-has-decoration] .slate-footer,
+.mp-opt-2 [data-slate-forms][data-has-decoration] .slate-footer,
+.mp-opt-3 [data-slate-forms][data-has-decoration] .slate-footer,
+.mp-opt-4 [data-slate-forms][data-has-decoration] .slate-footer {
+  background: var(--slate-bg);
+  opacity: 0.92;
+  padding: 4px 8px;
+}
+
+/* Option 1: Soft tonal monochrome backdrop (opacity 0.12) */
+.mp-opt-1 [data-slate-forms][data-theme-name='mono'] .slate-decoration {
+  opacity: 0.12;
+}
+
+/* Remove fuzzy halo when backdrop is already soft tonal gray */
+.mp-opt-1
+  [data-slate-forms][data-theme-name='mono'][data-has-decoration]
+  :is(.slate-title, .slate-subtitle, .slate-step-badge, .slate-hint, .slate-err) {
+  text-shadow: none;
+}
+
+/* Option 2: Brutalist framed slab — bold shapes stay 100% black/white around an opaque card */
+.mp-opt-2 [data-slate-forms][data-theme-name='mono'] .slate-stage-content {
+  background: var(--slate-bg);
+  border: 2px solid var(--slate-text);
+  box-shadow: 6px 6px 0 var(--slate-text);
+  padding: clamp(24px, 4vw, 44px);
+}
+
+.mp-opt-2
+  [data-slate-forms][data-theme-name='mono'][data-has-decoration]
+  :is(.slate-title, .slate-subtitle, .slate-step-badge, .slate-hint, .slate-err) {
+  text-shadow: none;
+}
+
+/* Option 3: Architectural wireframe outlines (crisp monochrome drafting lines) */
+.mp-opt-3 [data-slate-forms][data-theme-name='mono'] .slate-decoration {
+  opacity: 0.22;
+}
+
+.mp-opt-3 [data-slate-forms][data-theme-name='mono'] .slate-decoration :is(circle, rect, polygon) {
+  fill: none;
+  stroke: var(--slate-text);
+  stroke-width: 3;
+}
+
+.mp-opt-3
+  [data-slate-forms][data-theme-name='mono'][data-has-decoration]
+  :is(.slate-title, .slate-subtitle, .slate-step-badge, .slate-hint, .slate-err) {
+  text-shadow: none;
+}
+
+/* Option 4: Clean minimal (no backdrop shapes on Mono) */
+.mp-opt-4 [data-slate-forms][data-theme-name='mono'] .slate-decoration {
+  display: none;
+}
+
+.mp-opt-4
+  [data-slate-forms][data-theme-name='mono'][data-has-decoration]
+  :is(.slate-title, .slate-subtitle, .slate-step-badge, .slate-hint, .slate-err) {
+  text-shadow: none;
+}
