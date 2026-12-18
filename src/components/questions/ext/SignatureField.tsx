@@ -46,6 +46,7 @@ import type { ExtFieldProps } from '../lazyFields.js';
 import { resolveTitle } from '../_resolveTitle.js';
 import { FieldError } from './fieldMessage.js';
 import '@/styles/extensions.css';
+import { QuestionDescription } from '../QuestionDescription.js';
 
 /** Ink width in box units (≈2 px on a phone, ≈3.5 px on a desktop). */
 const INK = 3.2;
@@ -306,6 +307,7 @@ export default function SignatureField({
       <h1 id={titleId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       {question.body ? <p className="slate-subtitle slate-sig-body">{question.body}</p> : null}
 
       {mode === 'draw' ? (

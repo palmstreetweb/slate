@@ -13,7 +13,7 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import type { Schema } from '@/types/Schema.js';
-import type { Question } from '@/types/Question.js';
+import type { LegalQuestion, Question } from '@/types/Question.js';
 import type { LooseAnswers } from '@/types/Answers.js';
 import { isChrome, pathOf, visibleQuestions } from '@/logic/progress.js';
 import { otherIndex } from '@/logic/other.js';
@@ -43,6 +43,12 @@ export type FormState = {
   startedAt: Date;
   /** Ordered, deduped list of question IDs the user actually saw. */
   questionsVisited: string[];
+  /**
+   * The Legal / Consent question the respondent declined, when that ended the
+   * form: the closing screen shows instead of it, nothing is sent, and Back
+   * returns to it.
+   */
+  declined: LegalQuestion | null;
 };
 
 type SetAnswerValue = LooseAnswers[string];
@@ -91,6 +97,8 @@ type RawState = {
   visitedIds: string[];
   /** Where the next advance returns to (ADR-070): Review, after an edit from it. */
   returnTo?: string;
+  /** The legal question whose Decline ended the form. */
+  declined?: string;
 };
 
 /** Snapshot shape used by save-and-resume (ADR-017). */
@@ -122,19 +130,24 @@ function makeReducer(allQuestions: ReadonlyArray<Question>, initial: RawState) {
         const prev = s.answers[a.id];
         const resolved = typeof a.value === 'function' ? a.value(prev) : a.value;
         const newAnswers = { ...s.answers, [a.id]: resolved };
+        const declined = s.declined === a.id && resolved !== 'decline' ? undefined : s.declined;
         const oldVisible = visibleQuestions(allQuestions, s.answers);
         const newVisible = visibleQuestions(allQuestions, newAnswers);
         // Stay on the question shown, wherever the answer moved it in the list.
         const currentId = oldVisible[Math.min(s.step, Math.max(oldVisible.length - 1, 0))]?.id;
         const idx = newVisible.findIndex((q) => q.id === currentId);
         const step = idx >= 0 ? idx : Math.min(s.step, Math.max(newVisible.length - 1, 0));
-        return { ...s, answers: newAnswers, step };
+        return { ...s, answers: newAnswers, step, declined };
       }
       case 'go_next': {
         const visible = visibleQuestions(allQuestions, s.answers);
         const cur = Math.min(s.step, visible.length - 1);
         const current = visible[cur];
         if (!current) return s;
+        // Declining consent ends the form here: nothing further is asked or sent.
+        if (current.type === 'legal' && s.answers[current.id] === 'decline') {
+          return { ...s, declined: current.id, direction: 'forward', isAnimating: true };
+        }
         // The respondent's path (ADR-070) is where an advance goes: logic
         // jumps (ADR-015), then any question a later answer revealed. Back
         // still works — the step left is pushed onto history like any other.
@@ -170,6 +183,9 @@ function makeReducer(allQuestions: ReadonlyArray<Question>, initial: RawState) {
         };
       }
       case 'go_back': {
+        // Back from the declined screen: the consent question again.
+        if (s.declined)
+          return { ...s, declined: undefined, direction: 'backward', isAnimating: true };
         if (s.history.length === 0 && s.step === 0) return s;
         // Back to the step the respondent came from, if it's still shown; else the one before.
         const popped = s.history[s.history.length - 1];
@@ -199,6 +215,7 @@ function makeReducer(allQuestions: ReadonlyArray<Question>, initial: RawState) {
               ? [...s.history, current.id]
               : s.history,
           step: target,
+          declined: undefined,
           direction: a.direction,
           isAnimating: true,
           returnTo: !a.rewind && current?.type === 'review' ? current.id : s.returnTo,
@@ -227,6 +244,7 @@ function makeReducer(allQuestions: ReadonlyArray<Question>, initial: RawState) {
           direction: 'forward',
           isAnimating: false,
           returnTo: undefined,
+          declined: undefined,
         };
       }
       case 'record_visited': {
@@ -341,6 +359,10 @@ export function useFormState(schema: Schema, opts: UseFormStateOptions = {}): Us
     isAnimating: raw.isAnimating,
     startedAt: startedAtRef.current,
     questionsVisited: raw.visitedIds,
+    declined:
+      raw.declined && currentQuestion?.id === raw.declined && currentQuestion.type === 'legal'
+        ? currentQuestion
+        : null,
   };
 
   return {

@@ -25,6 +25,7 @@ import type { ExtFieldProps } from '../lazyFields.js';
 import { resolveTitle } from '../_resolveTitle.js';
 import '@/styles/extensions.css';
 import '@/styles/extensions-c.css';
+import { QuestionDescription } from '../QuestionDescription.js';
 
 type Pin = { x: number; y: number; note: string; key: number };
 
@@ -224,6 +225,7 @@ export default function ImagePinField({
       <h1 id={titleId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       <p className="slate-subtitle slate-pin-lede">
         {limit === 1 ? 'Mark one spot' : `Mark up to ${limit} spots`}
         {withNotes ? ', with a short note on each.' : '.'}

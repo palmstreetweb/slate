@@ -14,12 +14,19 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { DateQuestion } from '@/types/Question.js';
 import type { LooseAnswers } from '@/types/Answers.js';
 import { validate } from '@/logic/validation.js';
-import { buildIsoDate, fullYear, splitTypedDate, typedBox, type DateBoxes } from '@/logic/dateEntry.js';
+import {
+  buildIsoDate,
+  fullYear,
+  splitTypedDate,
+  typedBox,
+  type DateBoxes,
+} from '@/logic/dateEntry.js';
 import { useRegisterFormConfirm } from '@/hooks/useRegisterFormConfirm.js';
 import { shakeInvalid } from '@/utils/motion.js';
 import { focusAfter } from '@/utils/focus.js';
 import { FieldError } from './ext/fieldMessage.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionDescription } from './QuestionDescription.js';
 
 type Props = {
   question: DateQuestion;
@@ -129,13 +136,18 @@ export function DateField({ question, answers, initialValue, onAnswer, onAdvance
     />
   );
 
-  const sep = <span className="slate-date-sep" aria-hidden>/</span>;
+  const sep = (
+    <span className="slate-date-sep" aria-hidden>
+      /
+    </span>
+  );
 
   return (
     <div>
       <h1 id={labelId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       <div style={{ marginTop: 24 }}>
         <div ref={rowRef} className="slate-date-row" role="group" aria-labelledby={labelId}>
           {format === 'MM/DD/YYYY' ? (

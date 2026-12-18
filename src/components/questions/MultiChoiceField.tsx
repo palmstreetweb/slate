@@ -26,6 +26,7 @@ import { resolveTitle } from './_resolveTitle.js';
 import { sayAgain } from './ext/fieldMessage.js';
 // `.slate-sr`, the visually hidden region (on demand only, like this field).
 import '@/styles/extensions.css';
+import { QuestionDescription } from './QuestionDescription.js';
 
 type Props = {
   question: MultiChoiceQuestion;
@@ -162,6 +163,7 @@ export function MultiChoiceField({
       <h1 id={labelId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       <p className="slate-pick-hint" id={`${labelId}-rule`}>
         {pickHint(question)}
       </p>

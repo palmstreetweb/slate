@@ -25,6 +25,7 @@ import { OTHER_EMPTY, OtherTextBox, keyRange, useOtherChoice } from '../OtherCho
 import type { ExtFieldProps } from '../lazyFields.js';
 import { resolveTitle } from '../_resolveTitle.js';
 import '@/styles/extensions.css';
+import { QuestionDescription } from '../QuestionDescription.js';
 
 /** Feature lines shown per card (the rest stay in the studio). */
 const FEATURES_MAX = 6;
@@ -95,6 +96,7 @@ export default function ChoiceCardsField({
       <h1 id={titleId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
 
       <div
         className={`slate-pkgs${count <= 2 ? ' slate-pkgs--pair' : ''}${committed ? ' slate-pkgs--committed' : ''}`}

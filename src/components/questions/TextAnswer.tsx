@@ -30,6 +30,7 @@ import { shakeInvalid } from '@/utils/motion.js';
 import { focusAfter } from '@/utils/focus.js';
 import { isTypewriterKey } from '@/utils/typewriterKey.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionDescription } from './QuestionDescription.js';
 
 export type TextFieldProps<Q> = {
   question: Q;
@@ -113,6 +114,7 @@ export function TextAnswer({
       <h1 id={labelId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       <div style={{ marginTop: 24 }}>
         <Box
           ref={inputRef}

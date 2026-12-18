@@ -18,6 +18,7 @@ import { validate } from '@/logic/validation.js';
 import { scaleValues } from './ext/scaleCells.js';
 import { TapActions } from './ext/TapActions.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionDescription } from './QuestionDescription.js';
 
 type Props = {
   question: ScaleQuestion;
@@ -42,6 +43,7 @@ export function ScaleField({ question, answers, initialValue, onAnswer, onAdvanc
       <h1 id={labelId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
 
       <div
         ref={rowRef}

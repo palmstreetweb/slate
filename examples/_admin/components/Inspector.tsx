@@ -150,6 +150,24 @@ export function Inspector({
           </Field>
         )}
 
+        {/* A description under the title, so a long scenario needn't be the title.
+            Screens with their own copy (subtitle, body, terms) don't get one. */}
+        {question.type !== 'welcome' &&
+          question.type !== 'thanks' &&
+          question.type !== 'review' &&
+          question.type !== 'statement' &&
+          question.type !== 'legal' && (
+            <Field label="Description (Optional)">
+              <AutoGrowTextarea
+                key={question.id}
+                value={question.description ?? ''}
+                onChange={(description) =>
+                  onChange({ description: description || undefined } as Partial<Question>)
+                }
+              />
+            </Field>
+          )}
+
         {/* By type, not by key: a cleared subtitle is dropped on save (QA S18). */}
         {(question.type === 'welcome' ||
           question.type === 'thanks' ||
@@ -320,6 +338,20 @@ export function Inspector({
                   onChange({ body: e.target.value || undefined } as Partial<Question>)
                 }
                 rows={3}
+              />
+            </Field>
+            <Field label="Terms Text Size">
+              <SlateSelect
+                value={question.bodySize ?? 'md'}
+                options={[
+                  { value: 'sm', label: 'Small' },
+                  { value: 'md', label: 'Medium' },
+                  { value: 'lg', label: 'Large' },
+                ]}
+                aria-label="Terms text size"
+                onChange={(size) =>
+                  onChange({ bodySize: size === 'md' ? undefined : size } as Partial<Question>)
+                }
               />
             </Field>
             <Row>

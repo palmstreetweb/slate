@@ -12,6 +12,7 @@ import { shakeInvalid } from '@/utils/motion.js';
 import { ChoiceBadge } from './ChoiceBadge.js';
 import { OTHER_EMPTY, OtherTextBox, keyRange, useOtherChoice } from './OtherChoice.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionDescription } from './QuestionDescription.js';
 
 type Props = {
   question: SingleChoiceQuestion;
@@ -72,6 +73,7 @@ export function SingleChoiceField({
       <h1 id={labelId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
 
       <div
         ref={choicesRef}

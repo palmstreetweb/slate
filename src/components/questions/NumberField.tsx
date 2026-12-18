@@ -11,6 +11,7 @@ import { focusAfter } from '@/utils/focus.js';
 import { isTypewriterKey } from '@/utils/typewriterKey.js';
 import { FieldError } from './ext/fieldMessage.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionDescription } from './QuestionDescription.js';
 
 type Props = {
   question: NumberQuestion;
@@ -98,6 +99,7 @@ export function NumberField({
       <h1 id={labelId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       <div style={{ marginTop: 24 }}>
         {question.prefix || question.unit ? (
           // Prefix / unit (ADR-063): display only, the answer stays a number.

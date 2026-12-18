@@ -30,6 +30,7 @@ import type { ExtFieldProps } from '../lazyFields.js';
 import { resolveTitle } from '../_resolveTitle.js';
 import { FieldError } from './fieldMessage.js';
 import '@/styles/extensions.css';
+import { QuestionDescription } from '../QuestionDescription.js';
 
 type Seg = 'month' | 'day' | 'year' | 'hour' | 'minute';
 type PartState = {
@@ -330,6 +331,7 @@ export default function DateExtField({
       <h1 id={labelId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       <div
         ref={groupRef}
         className={`slate-date-ext${range ? ' slate-date-ext--range' : ''}`}

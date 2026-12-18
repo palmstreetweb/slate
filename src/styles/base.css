@@ -130,6 +130,27 @@
   text-transform: var(--slate-transform);
 }
 
+/* A question's description: under the title, a little closer to it than a
+   welcome screen's subtitle, line breaks kept (a scenario can be paragraphs). */
+[data-slate-forms] .slate-q-desc {
+  margin: 0 0 24px 0;
+  white-space: pre-line;
+}
+
+/* Legal / Consent terms: line breaks kept, and the size the owner picked. */
+[data-slate-forms] .slate-legal-body {
+  white-space: pre-line;
+}
+
+[data-slate-forms] .slate-legal-body--sm {
+  font-size: clamp(0.9rem, 1.5vw, 0.98rem);
+}
+
+[data-slate-forms] .slate-legal-body--lg {
+  font-size: clamp(1.2rem, 2.3vw, 1.4rem);
+  opacity: 0.8;
+}
+
 /* Top chrome bar — brand + back button. */
 [data-slate-forms] .slate-topbar {
   position: absolute;

@@ -782,7 +782,7 @@ exports[`question types render > legal 1`] = `
       Accept terms?
     </h1>
     <p
-      class="slate-subtitle"
+      class="slate-subtitle slate-legal-body slate-legal-body--md"
     >
       The fine print.
     </p>

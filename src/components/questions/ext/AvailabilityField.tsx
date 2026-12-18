@@ -42,6 +42,7 @@ import { resolveTitle } from '../_resolveTitle.js';
 import { FieldError } from './fieldMessage.js';
 import '@/styles/extensions.css';
 import '@/styles/extensions-c.css';
+import { QuestionDescription } from '../QuestionDescription.js';
 
 /**
  * Hold this long on touch before a drag paints instead of scrolling (GAP-18):
@@ -345,6 +346,7 @@ export default function AvailabilityField({
       <h1 id={titleId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       <p className="slate-subtitle slate-avail-lede">
         Tap or drag to paint the times you’re free. Tap a day to fill it.
         <span className="slate-touch-note"> On a phone, hold a moment before you drag.</span>

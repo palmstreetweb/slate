@@ -29,6 +29,7 @@ import type { ExtFieldProps } from '../lazyFields.js';
 import { resolveTitle } from '../_resolveTitle.js';
 import { FieldError } from './fieldMessage.js';
 import '@/styles/extensions.css';
+import { QuestionDescription } from '../QuestionDescription.js';
 
 const HOLD_DELAY_MS = 420;
 const HOLD_EVERY_MS = 110;
@@ -252,6 +253,7 @@ export default function NumberStepperField({
       <h1 id={labelId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       <div className="slate-stepper" role="group" aria-labelledby={labelId}>
         <button
           type="button"

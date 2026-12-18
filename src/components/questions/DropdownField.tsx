@@ -27,6 +27,7 @@ import { focusAfter } from '@/utils/focus.js';
 import { useAutoAdvanceTimer } from '@/hooks/useAutoAdvanceTimer.js';
 import { OTHER_MAX, allowsOther, otherLabelOf, resolveOtherText } from '@/logic/other.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionDescription } from './QuestionDescription.js';
 
 /** Listbox row id for the Other entry (never an option value: options are keyed by value). */
 const OTHER_ROW = '\u0000other';
@@ -177,6 +178,7 @@ export function DropdownField({
       <h1 id={labelId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       <div style={{ marginTop: 24, position: 'relative' }}>
         <input
           ref={inputRef}

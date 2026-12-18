@@ -63,6 +63,11 @@ export type LogicRule = {
 
 type IdField<TId extends string> = { id: TId };
 type Visibility = {
+  /**
+   * A short description under the title, so the title itself can stay short
+   * (a scenario, an instruction). Plain text; line breaks are kept.
+   */
+  description?: string;
   visibleIf?: Condition;
   /** Logic jumps, evaluated on advance (ADR-015). */
   logic?: ReadonlyArray<LogicRule>;
@@ -408,6 +413,8 @@ export type LegalQuestion<TId extends string = string> = IdField<TId> &
     body?: string;
     acceptLabel?: string;
     declineLabel?: string;
+    /** How large the terms read for respondents. Defaults to `'md'`. */
+    bodySize?: 'sm' | 'md' | 'lg';
     /** Defaults to true. */
     required?: boolean;
   };
