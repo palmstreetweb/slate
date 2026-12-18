@@ -5,6 +5,14 @@
  */
 
 import './fonts.css';
+// The base studio/fill chrome loads here, in the entry, not in the app bundles.
+// They all share it, so imported from the apps it became a shared chunk
+// that production linked AFTER the studio's own CSS: the base .slate-btn then
+// beat .slate-btn--icon / --ghost / --danger … (icons squeezed to 2px). Entry
+// CSS always comes first, so each bundle's overrides win whatever the chunking.
+import './_admin/slateChromeTokens.css';
+import '@/styles/toggle.css';
+import './_admin/publicChrome.css';
 import { migrateSlateLocalStorageKeys } from '@/utils/migrateLocalStorage.js';
 import { isRespondentRoute, readRoute, syncPathFromHash } from './_admin/_router.js';
 import { isNeonConfigured } from './_admin/neon/config.js';

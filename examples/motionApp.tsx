@@ -13,8 +13,7 @@ import { ToastProvider } from './_admin/toast.js';
 import { initSentry, sentryRootOptions } from './sentry.js';
 
 // Studio chrome for the pass 4–5 studio moments (ADR-060).
-import './_admin/slateChromeTokens.css';
-import './_admin/publicChrome.css';
+// Base chrome (tokens, toggle, publicChrome.css) loads in main.tsx: see there.
 import './_admin/_adminTheme.css';
 import './_admin/slateMotion.css';
 import './_admin/delight/delight.css';

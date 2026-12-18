@@ -60,13 +60,13 @@ describe('Build with AI errors', () => {
   it('no Retry for the daily limit', async () => {
     requestGeneratedForm.mockRejectedValueOnce(
       new GenerateRequestError(
-        'You’ve used your Build with AI drafts for now. You can make more after 5:00 PM today.',
+        'You’ve used your Magic build drafts for now. You can make more after 5:00 PM today.',
         false,
       ),
     );
     renderModal();
     await generateWith('Wedding RSVP');
-    expect(await screen.findByRole('alert')).toHaveTextContent(/used your Build with AI drafts/);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/used your Magic build drafts/);
     expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   });
 

@@ -1547,6 +1547,13 @@ body.slate-editor-resizing * {
   flex-direction: column;
 }
 
+/* The Settings (left) and Feedback (right) buttons are fixed over the rails'
+   bottom corners (20px inset, 36px tall): leave room to scroll the last field
+   (Step Sound, an inspector input) clear of them. */
+[data-slate-forms][data-theme-name='slate'] .slate-editor .slate-rail {
+  padding-bottom: 72px;
+}
+
 [data-slate-forms][data-theme-name='slate'] .slate-rail--left {
   border-right: 1px solid var(--chrome-hair);
 }

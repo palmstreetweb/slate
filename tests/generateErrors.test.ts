@@ -229,7 +229,7 @@ describe('/api/generate input answers are plain too', () => {
     const res = await call(devPost());
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({
-      error: 'Build with AI isn’t available here.',
+      error: 'Magic build isn’t available here.',
       retry: false,
     });
   });
@@ -265,7 +265,7 @@ describe('the studio client never shows a raw error', () => {
   it('a platform error page: plain, with Retry', async () => {
     fetchMock.mockResolvedValue(new Response('<html>502 Bad Gateway</html>', { status: 502 }));
     const err = await failure();
-    expect(err.message).toBe('Build with AI isn’t working right now. Try again in a minute.');
+    expect(err.message).toBe('Magic build isn’t working right now. Try again in a minute.');
     expect(err.retryable).toBe(true);
   });
 
@@ -296,7 +296,7 @@ describe('the studio client never shows a raw error', () => {
         new Response(JSON.stringify({ error: raw, retry: true }), { status: 500 }),
       );
       const err = await failure();
-      expect(err.message).toBe('Build with AI isn’t working right now. Try again in a minute.');
+      expect(err.message).toBe('Magic build isn’t working right now. Try again in a minute.');
     }
     // The route's own sentences still go through as written.
     fetchMock.mockResolvedValue(
@@ -318,7 +318,7 @@ describe('the studio client never shows a raw error', () => {
       ),
     );
     const err = await failure();
-    expect(err.message).toBe('Build with AI isn’t working right now. Try again in a minute.');
+    expect(err.message).toBe('Magic build isn’t working right now. Try again in a minute.');
   });
 
   it('end to end through the route: an overloaded model reads as busy', async () => {

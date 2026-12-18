@@ -48,7 +48,7 @@ export const GENERATE_TIMEOUT_MS = 60_000;
 const OFFLINE = 'Can’t reach Slate. Check your connection and try again.';
 const CANCELLED = 'Stopped.';
 const TOO_SLOW = 'That took too long. Try a shorter description or a smaller PDF.';
-const NOT_WORKING = 'Build with AI isn’t working right now. Try again in a minute.';
+const NOT_WORKING = 'Magic build isn’t working right now. Try again in a minute.';
 
 /** An error the route didn't word for owners: codes, log lines, markup, a model's own words. */
 function sentLooksTechnical(message: string): boolean {

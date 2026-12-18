@@ -332,7 +332,7 @@ describe('Build with AI client', () => {
     expect(err).toBeInstanceOf(GenerateRequestError);
     expect(err.retryable).toBe(false);
     expect(err.message).toMatch(
-      /^You’ve used your Build with AI drafts for now\. You can make more (after .+ today|tomorrow after .+)\.$/,
+      /^You’ve used your Magic build drafts for now\. You can make more (after .+ today|tomorrow after .+)\.$/,
     );
     expect(err.message).not.toMatch(/UTC|daily reset/);
     expect(runGenerateForm).not.toHaveBeenCalled();

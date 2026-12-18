@@ -260,14 +260,22 @@ function resolveAutoSound(el: HTMLElement): UiSoundId | null {
   if (explicit) return explicit;
 
   if (el.classList.contains('slate-btn--danger-filled')) return 'danger';
-  if (el.classList.contains('slate-btn--danger') && el.closest('.slate-dialog, .slate-card-footer')) {
+  if (
+    el.classList.contains('slate-btn--danger') &&
+    el.closest('.slate-dialog, .slate-card-footer')
+  ) {
     return 'danger';
   }
   if (el.classList.contains('slate-btn--new')) return 'create';
   if (el.querySelector('.slate-ai-sparkle')) return 'ai';
 
   const label = (el.getAttribute('aria-label') || el.textContent || '').trim().toLowerCase();
-  if (label.includes('build with ai') || label.includes('generate')) return 'ai';
+  if (
+    label.includes('magic build') ||
+    label.includes('build with ai') ||
+    label.includes('generate')
+  )
+    return 'ai';
   if (label.includes('sign out')) return 'sign-out';
   if (label.includes('publish') && !label.includes('unpublish')) return 'confirm';
   if (label.includes('copy')) return 'copy';
@@ -276,15 +284,16 @@ function resolveAutoSound(el: HTMLElement): UiSoundId | null {
   }
   if (label.includes('open in editor')) return 'success';
   if (label.includes('email me a link') || label.includes('continue with google')) return 'confirm';
-  if (label.includes('move to trash') || label.includes('delete forever') || label.includes('empty trash')) {
+  if (
+    label.includes('move to trash') ||
+    label.includes('delete forever') ||
+    label.includes('empty trash')
+  ) {
     return 'danger';
   }
 
   // Primary CTAs — skip compact tabs / chips.
-  if (
-    el.classList.contains('slate-btn--primary') &&
-    !el.classList.contains('slate-btn--compact')
-  ) {
+  if (el.classList.contains('slate-btn--primary') && !el.classList.contains('slate-btn--compact')) {
     return 'confirm';
   }
 
