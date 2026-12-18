@@ -14,7 +14,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Theme decorations — absolutely positioned behind the stage (z 0 < 5). */
+/* Theme decorations — behind the stage (z 0 < 5). */
 [data-slate-forms] .slate-decoration {
   position: absolute;
   inset: 0;
@@ -47,6 +47,48 @@
   pointer-events: none;
   opacity: 0.06;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The art (and editorial's grain) is a backdrop that always fills the screen.
+   Absolutely positioned it either scrolled away with a long question's first
+   screen (the studio preview, where the form box is the scroller: a hard line
+   across the page) or stretched one square picture over the whole page. Now
+   it is one scrollport tall, sticks to the top while the questions scroll
+   over it, and takes no room (the negative margin). */
+[data-slate-forms] > :is(.slate-decoration, .slate-grain) {
+  --slate-backdrop-h: 100vh;
+  position: sticky;
+  top: 0;
+  inset-inline: auto;
+  bottom: auto;
+  display: block;
+  width: 100%;
+  height: var(--slate-backdrop-h);
+  margin-bottom: calc(-1 * var(--slate-backdrop-h));
+}
+
+/* The large viewport: a phone's collapsing toolbars never uncover a strip. */
+@supports (height: 100lvh) {
+  [data-slate-forms] > :is(.slate-decoration, .slate-grain) {
+    --slate-backdrop-h: 100lvh;
+  }
+}
+
+/* overflow-x: hidden made the form box a scroll container (y computes to
+   auto) that never scrolls, so sticky had nothing to stick to. clip keeps the
+   same sideways clipping without being a scroller. */
+[data-slate-forms]:has(> .slate-decoration, > .slate-grain) {
+  overflow: clip;
+}
+
+/* The studio preview scrolls inside the form box itself: size the art to that
+   box, not the window. */
+[data-slate-forms][data-slate-preview] {
+  container-type: size;
+}
+
+[data-slate-forms][data-slate-preview] > :is(.slate-decoration, .slate-grain) {
+  --slate-backdrop-h: 100cqh;
 }
 
 [data-slate-forms] .slate-stage {
