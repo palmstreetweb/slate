@@ -456,37 +456,35 @@ describe('self-drawing decorations', () => {
     expect(container.querySelectorAll('.slate-deco-bloom')).toHaveLength(3);
   });
 
-  it('aurora: cross-fades by layering the new scene over the old, then drops the old', async () => {
-    vi.useFakeTimers();
-    try {
-      const { container, rerender } = render(
-        <div data-slate-forms="">
-          <AuroraDecoration step={0} />
-        </div>,
-      );
-      expect(container.querySelectorAll('svg.slate-decoration')).toHaveLength(1);
-      rerender(
-        <div data-slate-forms="">
-          <AuroraDecoration step={1} />
-        </div>,
-      );
-      const layers = container.querySelectorAll('svg.slate-decoration');
-      expect(layers).toHaveLength(2);
-      expect(layers[1]).toHaveClass('slate-deco-fade-in');
-      expect(screen.getAllByTestId('slate-aurora-decoration')).toHaveLength(1);
-      await act(async () => {
-        vi.advanceTimersByTime(1000);
-      });
-      expect(container.querySelectorAll('svg.slate-decoration')).toHaveLength(1);
-    } finally {
-      vi.useRealTimers();
-    }
+  it('aurora: the same three glows glide to the next step (no remount), and breathe again', () => {
+    const { container, rerender } = render(
+      <div data-slate-forms="">
+        <AuroraDecoration step={0} />
+      </div>,
+    );
+    const glows = () => [...container.querySelectorAll<HTMLElement>('.slate-aurora-glow')];
+    const first = glows();
+    expect(first).toHaveLength(3);
+    expect(screen.getAllByTestId('slate-aurora-decoration')).toHaveLength(1);
+    const x0 = first[0]!.style.getPropertyValue('--slate-glow-x');
+    rerender(
+      <div data-slate-forms="">
+        <AuroraDecoration step={1} />
+      </div>,
+    );
+    // The same nodes, so their CSS transitions carry them to the new spots.
+    expect(glows()).toEqual(first);
+    expect(first[0]!.style.getPropertyValue('--slate-glow-x')).not.toBe(x0);
+    // The breath swaps to its twin keyframes so it plays again.
+    expect(container.querySelector('.slate-aurora-breath--0b')).not.toBeNull();
+    expect(container.querySelectorAll('.slate-decoration')).toHaveLength(1);
   });
 
-  it('aurora: swaps instantly under reduced motion', () => {
-    const { container, rerender } = render(calm(<AuroraDecoration step={0} />));
-    rerender(calm(<AuroraDecoration step={1} />));
-    expect(container.querySelectorAll('svg.slate-decoration')).toHaveLength(1);
+  it('aurora: a two-glow step hides the third glow rather than removing it', () => {
+    const { container } = render(<AuroraDecoration step={0} />);
+    const g = container.querySelectorAll<HTMLElement>('.slate-aurora-glow');
+    expect(g).toHaveLength(3);
+    expect(g[2]!.style.opacity).toBe('0');
   });
 
   it('swiss: each composition remounts as a scene so its shapes slide in', () => {

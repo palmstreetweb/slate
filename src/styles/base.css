@@ -24,6 +24,49 @@
   pointer-events: none;
 }
 
+/* Aurora (Sunset, Midnight): glows on a 1080-unit square that covers the
+   backdrop like SVG `slice`. The art box is a size container so the square
+   follows the screen, or the studio preview frame. */
+[data-slate-forms] .slate-aurora {
+  overflow: hidden;
+  container-type: size;
+}
+
+[data-slate-forms] .slate-aurora-sky {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 100cqh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  container-type: inline-size;
+}
+
+[data-slate-forms] .slate-aurora-breath {
+  position: absolute;
+  inset: 0;
+}
+
+[data-slate-forms] .slate-aurora-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(1040% / 10.8);
+  height: calc(1040% / 10.8);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    var(--slate-glow-col) 0%,
+    var(--slate-glow-col) 42%,
+    transparent 100%
+  );
+  transform: translate(
+      calc(var(--slate-glow-x) * 1cqw - 50%),
+      calc(var(--slate-glow-y) * 1cqw - 50%)
+    )
+    scale(var(--slate-glow-k));
+}
+
 /* Intensity caps for the busier decorations so they stay a backdrop, never
    competing with the question content layered above them. */
 [data-slate-forms][data-theme-name='riso'] .slate-decoration {
