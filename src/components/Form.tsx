@@ -47,6 +47,7 @@ import { ProgressBar } from './chrome/ProgressBar.js';
 import { FooterCounter } from './chrome/FooterCounter.js';
 import { ThemeToggle } from './chrome/ThemeToggle.js';
 import { QuestionRenderer } from './questions/QuestionRenderer.js';
+import { DeclinedScreen } from './questions/DeclinedScreen.js';
 import { preloadExtFields } from './questions/lazyFields.js';
 import {
   ThemeDecoration,
@@ -154,7 +155,7 @@ export function Form<S extends Schema>({
   // Nothing is saved once an ending is reached: a reload after the submit
   // must not offer to resume onto it and send the answers twice (R12).
   const autosave = useAutosave({
-    enabled: resumeEnabled && currentQuestion?.type !== 'thanks',
+    enabled: resumeEnabled && currentQuestion?.type !== 'thanks' && !state.declined,
     tab: resume === 'tab',
     formId: schema.id ?? '',
     answers: state.answers,
@@ -280,7 +281,8 @@ export function Form<S extends Schema>({
   );
 
   useKeyboardNav({
-    currentQ: currentQuestion,
+    // The declined screen takes no keys: the consent question's A/B would act unseen.
+    currentQ: state.declined ? null : currentQuestion,
     onAdvance: advanceWithSound,
     onBack: backWithClear,
     onConfirm: () => {
@@ -444,10 +446,11 @@ export function Form<S extends Schema>({
   const passedCounted = (
     at < 0 ? state.visible.slice(0, state.step) : state.path.slice(0, at)
   ).filter(counts).length;
-  const isAnswerBearing = Boolean(currentQuestion && counts(currentQuestion));
+  const isAnswerBearing = Boolean(currentQuestion && counts(currentQuestion) && !state.declined);
   const stepNumber = isAnswerBearing ? Math.min(passedCounted + 1, counted) : 0;
 
-  const showBack = state.step > 0 && currentQuestion?.type !== 'thanks';
+  const showBack =
+    (state.step > 0 || Boolean(state.declined)) && currentQuestion?.type !== 'thanks';
   // The bar only reaches 100% on a confirmed submit (ADR-059): while the
   // thanks step is still submitting — or has failed — it holds at the last
   // answered question's value.
@@ -481,7 +484,7 @@ export function Form<S extends Schema>({
       old && !reducedMotionRef.current ? snapshotLeavingQuestion(old, stageRef.current) : null;
   }, []);
 
-  const questionKey = currentQuestion?.id ?? 'empty';
+  const questionKey = `${currentQuestion?.id ?? 'empty'}${state.declined ? ':declined' : ''}`;
   const swappedRef = useRef(false);
   useLayoutEffect(() => {
     // A new question opens at its top: after a tall question the page would
@@ -578,7 +581,9 @@ export function Form<S extends Schema>({
                     {noticeFor}
                   </p>
                 ) : null}
-                {currentQuestion ? (
+                {state.declined ? (
+                  <DeclinedScreen question={state.declined} />
+                ) : currentQuestion ? (
                   <QuestionRenderer
                     question={currentQuestion}
                     answers={state.answers}

@@ -36,6 +36,7 @@ type Props = {
 // Type-only import is fully erased by TS, so the runtime bundle stays free
 // of libphonenumber-js until the dynamic import() below actually fires.
 import type * as Libphonenumber from 'libphonenumber-js';
+import { QuestionDescription } from './QuestionDescription.js';
 
 let libCache: typeof Libphonenumber | null = null;
 
@@ -133,6 +134,7 @@ export function PhoneField({
       <h1 id={labelId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       <div style={{ marginTop: 24 }}>
         <input
           ref={inputRef}

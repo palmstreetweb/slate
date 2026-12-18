@@ -10,6 +10,7 @@ import { focusAfter } from '@/utils/focus.js';
 import { isTypewriterKey } from '@/utils/typewriterKey.js';
 import { FieldError } from './ext/fieldMessage.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionDescription } from './QuestionDescription.js';
 
 type Props = {
   question: UrlQuestion;
@@ -27,14 +28,7 @@ function normalizeUrl(raw: string): string {
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
 
-export function UrlField({
-  question,
-  answers,
-  initialValue,
-  onAnswer,
-  onAdvance,
-  onType,
-}: Props) {
+export function UrlField({ question, answers, initialValue, onAnswer, onAdvance, onType }: Props) {
   const [value, setValue] = useState(initialValue);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -72,6 +66,7 @@ export function UrlField({
       <h1 id={labelId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       <div style={{ marginTop: 24 }}>
         <input
           ref={inputRef}

@@ -56,6 +56,7 @@ import { resolveTitle } from '../_resolveTitle.js';
 import { sayAgain } from './fieldMessage.js';
 import '@/styles/extensions.css';
 import '@/styles/extensions-d.css';
+import { QuestionDescription } from '../QuestionDescription.js';
 
 type Answer = { slots: string[]; wait?: string[] };
 
@@ -303,6 +304,7 @@ export default function SignupSlotsField({
       <h1 id={titleId} className="slate-title">
         {title}
       </h1>
+      <QuestionDescription text={question.description} />
       {question.body ? <p className="slate-subtitle slate-slots-body">{question.body}</p> : null}
       <p className="slate-slots-hint" role={allFull ? 'status' : undefined}>
         {hint}

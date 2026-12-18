@@ -33,6 +33,7 @@ import { nearestStep, scaleRange, scaleValues } from './scaleCells.js';
 import { FieldError } from './fieldMessage.js';
 import { TapActions } from './TapActions.js';
 import '@/styles/extensions.css';
+import { QuestionDescription } from '../QuestionDescription.js';
 
 /** 0 at the lowest value, 1 at the highest. */
 function moodOf(v: number, q: ScaleQuestion): number {
@@ -126,6 +127,7 @@ function ScaleIcons({
       <h1 id={labelId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       <div className="slate-scale slate-scale--icons">
         <div
           ref={groupRef}
@@ -306,6 +308,7 @@ function ScaleSlider({
       <h1 id={labelId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       <div className="slate-scale slate-slider" data-untouched={touched ? undefined : ''}>
         <div className="slate-slider-readout" aria-hidden="true">
           {icon === 'emoji' ? <Face t={t} className="slate-slider-face" /> : null}

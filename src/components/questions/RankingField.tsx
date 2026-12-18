@@ -23,6 +23,7 @@ import type { RankingQuestion } from '@/types/Question.js';
 import type { LooseAnswers } from '@/types/Answers.js';
 import { useRegisterFormConfirm } from '@/hooks/useRegisterFormConfirm.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionDescription } from './QuestionDescription.js';
 
 /** A finger rests this long on the grip before the row lifts. */
 const HOLD_MS = 250;
@@ -222,6 +223,7 @@ export function RankingField({ question, answers, initialValue, onAnswer, onAdva
       <h1 id={labelId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
 
       <ol ref={listRef} className="slate-ranking" aria-labelledby={labelId}>
         {order.map((value, i) => (

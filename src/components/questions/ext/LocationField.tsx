@@ -44,6 +44,7 @@ import { resolveTitle } from '../_resolveTitle.js';
 import { FieldError } from './fieldMessage.js';
 import '@/styles/extensions.css';
 import '@/styles/extensions-c.css';
+import { QuestionDescription } from '../QuestionDescription.js';
 
 type Phase = 'idle' | 'locating' | 'done' | 'off' | 'manual';
 
@@ -254,6 +255,7 @@ export default function LocationField({
       <h1 id={titleId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
 
       <div
         className={`slate-loc slate-loc--${phase}${area ? ` slate-loc--${area}` : ''}`}

@@ -36,6 +36,7 @@ import { failedMimes, pickVoiceMime } from './voiceFormat.js';
 import { resolveTitle } from '../_resolveTitle.js';
 import '@/styles/extensions.css';
 import '@/styles/extensions-c.css';
+import { QuestionDescription } from '../QuestionDescription.js';
 
 type Phase = 'idle' | 'asking' | 'recording' | 'review' | 'typed' | 'blocked';
 type Save = 'idle' | 'saving' | 'saved' | 'error';
@@ -491,6 +492,7 @@ export default function VoiceNoteField({
       <h1 id={titleId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       {question.body ? <p className="slate-subtitle">{question.body}</p> : null}
 
       {phase === 'typed' ? (

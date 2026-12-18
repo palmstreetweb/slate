@@ -26,6 +26,7 @@ import { ChoiceBadge } from './ChoiceBadge.js';
 import { OTHER_EMPTY, OtherTextBox, keyRange, useOtherChoice } from './OtherChoice.js';
 import { resolveTitle } from './_resolveTitle.js';
 import { FieldError, sayAgain } from './ext/fieldMessage.js';
+import { QuestionDescription } from './QuestionDescription.js';
 
 type Props = {
   question: PictureChoiceQuestion;
@@ -204,6 +205,7 @@ export function PictureChoiceField({
       <h1 id={labelId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       {multiple ? (
         <p className="slate-pick-hint" id={`${labelId}-rule`}>
           {pickHint(question)}

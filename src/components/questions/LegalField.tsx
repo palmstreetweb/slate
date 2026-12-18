@@ -33,7 +33,13 @@ export function LegalField({ question, answers, selected, onSelect, onAdvance }:
       <h1 id={labelId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
-      {question.body && <p className="slate-subtitle">{question.body}</p>}
+      {question.body && (
+        <p
+          className={`slate-subtitle slate-legal-body slate-legal-body--${question.bodySize ?? 'md'}`}
+        >
+          {question.body}
+        </p>
+      )}
 
       <div
         ref={groupRef}

@@ -32,6 +32,7 @@ import type { ExtFieldProps } from '../lazyFields.js';
 import { resolveTitle } from '../_resolveTitle.js';
 import '@/styles/extensions.css';
 import '@/styles/extensions-c.css';
+import { QuestionDescription } from '../QuestionDescription.js';
 
 type Shot = {
   state: 'uploading' | 'done' | 'error';
@@ -262,6 +263,7 @@ export default function PhotoChecklistField({
       <h1 id={titleId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
 
       <div className={`slate-shots${complete ? ' slate-shots--complete' : ''}`}>
         <div className="slate-shots-progress" role="status">

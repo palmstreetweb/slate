@@ -24,6 +24,7 @@ import { isTypewriterKey } from '@/utils/typewriterKey.js';
 import type { ExtFieldProps } from '../lazyFields.js';
 import { resolveTitle } from '../_resolveTitle.js';
 import '@/styles/extensions.css';
+import { QuestionDescription } from '../QuestionDescription.js';
 
 let libCache: typeof Libphonenumber | null = null;
 async function loadPhoneLib(): Promise<typeof Libphonenumber> {
@@ -135,6 +136,7 @@ export default function ContactInfoField({
       <h1 id={titleId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       <form
         className="slate-parts slate-contact"
         aria-labelledby={titleId}

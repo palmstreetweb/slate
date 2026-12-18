@@ -22,6 +22,7 @@ import { isTypewriterKey } from '@/utils/typewriterKey.js';
 import type { ExtFieldProps } from '../lazyFields.js';
 import { resolveTitle } from '../_resolveTitle.js';
 import '@/styles/extensions.css';
+import { QuestionDescription } from '../QuestionDescription.js';
 
 type Texts = Record<AddressPart, string>;
 
@@ -169,6 +170,7 @@ export default function AddressField({
       <h1 id={titleId} className="slate-title">
         {resolveTitle(question.title, answers)}
       </h1>
+      <QuestionDescription text={question.description} />
       <form
         className="slate-parts slate-address"
         aria-labelledby={titleId}
