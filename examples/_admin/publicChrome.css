@@ -335,6 +335,17 @@
   background: var(--chrome-red, var(--slate-accent, #e23b2d));
 }
 
+/* Respondent pages carry no Slate branding: neutral bar, and transparent in iframes. */
+.slate-loading--plain .slate-loading-bar--accent {
+  background: color-mix(in srgb, var(--chrome-ink, #20242b) 24%, var(--chrome-bg, #f2efe8));
+}
+
+/* Higher specificity than [data-slate-forms] (which loads later in the form bundle). */
+[data-slate-forms].slate-loading--embed {
+  background: transparent;
+  box-shadow: none;
+}
+
 .slate-loading-label {
   font-size: 13px;
   font-weight: 500;

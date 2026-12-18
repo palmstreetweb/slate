@@ -439,6 +439,9 @@ export function sanitizeUntrustedSchema(schema: Schema): Schema {
     sanitizeWaveB(next);
     sanitizeWaveC(next);
     sanitizeWaveD(next);
+    if ('allowRestart' in next && typeof next.allowRestart !== 'boolean') {
+      delete next.allowRestart;
+    }
     if ('redirectUrl' in next) {
       const safe = httpsOnly(next.redirectUrl);
       if (safe) next.redirectUrl = safe;

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Form } from '@/index.js';
 import { decodePortableSchema } from '../portableShare.js';
 import { sanitizeUntrustedSchema } from '../sanitizeUntrustedSchema.js';
@@ -92,11 +92,20 @@ export function PublicRespond({ token }: Props) {
    */
   const saved = useRef(new Set<string>());
 
+  const pageTitle = payload && payload !== 'preview' ? payload.name : undefined;
+  useEffect(() => {
+    const prev = document.title;
+    document.title = pageTitle || 'Form';
+    return () => {
+      document.title = prev;
+    };
+  }, [pageTitle]);
+
   // Portable links never expire: one that can't be read was cut short or mistyped.
   if (!payload) return <Notice text={LINK_BROKEN} />;
   if (payload === 'preview') return <Notice text={LINK_PREVIEW_ONLY} />;
 
-  const { schema, formId, name } = payload;
+  const { schema, formId } = payload;
 
   return (
     <div className="slate-public-respond" style={{ minHeight: '100vh' }}>
@@ -119,19 +128,6 @@ export function PublicRespond({ token }: Props) {
           void deleteLocalUploads(unused);
         }}
       />
-      {name ? (
-        <p
-          style={{
-            margin: 0,
-            padding: '8px 16px',
-            fontSize: 12,
-            color: 'var(--slate-muted)',
-            textAlign: 'center',
-          }}
-        >
-          {name}
-        </p>
-      ) : null}
     </div>
   );
 }

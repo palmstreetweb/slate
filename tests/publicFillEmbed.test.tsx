@@ -11,7 +11,11 @@ const api = vi.hoisted(() => ({
 vi.mock('../examples/_admin/neon/publicApi.js', () => api);
 vi.mock('../examples/_admin/neon/config.js', () => ({ isNeonConfigured: () => true }));
 vi.mock('../examples/_admin/shell/LoadingScreen.js', () => ({
-  LoadingScreen: () => <p>loading</p>,
+  LoadingScreen: ({ branded, embed }: { branded?: boolean; embed?: boolean }) => (
+    <p data-branded={String(branded)} data-embed={String(embed)}>
+      loading
+    </p>
+  ),
 }));
 vi.mock('../examples/_admin/hostFileUpload.js', () => ({ hostFileUpload: vi.fn() }));
 vi.mock('../examples/_admin/resolveUploadMeta.js', () => ({ resolveUploadMeta: vi.fn() }));
@@ -57,17 +61,21 @@ afterEach(() => {
 });
 
 describe('PublicFill embed mode (ADR-054)', () => {
-  it('normal link keeps the form-name line under the form', async () => {
+  it('normal link omits the old bottom strip, sets the tab title, and is not embed-marked', async () => {
     window.history.replaceState({}, '', '/forms/48210377');
     render(<PublicFill slug="48210377" />);
     expect(await screen.findByText('form:welcome')).toBeTruthy();
-    expect(screen.getByText('Crew sign-up')).toBeTruthy();
+    expect(screen.queryByText('Crew sign-up')).toBeNull();
+    expect(document.title).toBe('Crew sign-up');
     expect(document.querySelector('.slate-embed')).toBeNull();
   });
 
-  it('?embed=1 hides the footer line and marks the page for the transparent layout', async () => {
+  it('?embed=1 marks the page for the transparent layout and loads unbranded', async () => {
     window.history.replaceState({}, '', '/forms/48210377?embed=1');
     render(<PublicFill slug="48210377" />);
+    const loader = screen.getByText('loading');
+    expect(loader.getAttribute('data-branded')).toBe('false');
+    expect(loader.getAttribute('data-embed')).toBe('true');
     expect(await screen.findByText('form:welcome')).toBeTruthy();
     expect(screen.queryByText('Crew sign-up')).toBeNull();
     expect(document.querySelector('.slate-public-respond.slate-embed')).toBeTruthy();
@@ -108,6 +116,6 @@ describe('PublicFill embed mode (ADR-054)', () => {
     render(<PublicFill slug="48210377" />);
     expect(await screen.findByText('form:welcome')).toBeTruthy();
     expect(parent.postMessage).not.toHaveBeenCalled();
-    expect(screen.getByText('Crew sign-up')).toBeTruthy();
+    expect(document.title).toBe('Crew sign-up');
   });
 });

@@ -196,8 +196,7 @@ export function Inspector({
 
         {(question.type === 'welcome' ||
           question.type === 'statement' ||
-          question.type === 'review' ||
-          question.type === 'thanks') && (
+          question.type === 'review') && (
           <Field label="Button Label">
             <input
               className="slate-input"
@@ -205,15 +204,37 @@ export function Inspector({
               placeholder={
                 question.type === 'welcome'
                   ? 'Start'
-                  : question.type === 'thanks'
-                    ? 'Submit another'
-                    : question.type === 'review'
-                      ? 'Looks good'
-                      : 'Continue'
+                  : question.type === 'review'
+                    ? 'Looks good'
+                    : 'Continue'
               }
               onChange={(e) => onChange({ cta: e.target.value || undefined } as Partial<Question>)}
             />
           </Field>
+        )}
+
+        {question.type === 'thanks' && (
+          <>
+            <Checkbox
+              checked={question.allowRestart !== false}
+              onChange={(v) =>
+                onChange({ allowRestart: v ? undefined : false } as Partial<Question>)
+              }
+              label="Allow Another Response"
+            />
+            {question.allowRestart !== false && (
+              <Field label="Restart Button Label">
+                <input
+                  className="slate-input"
+                  value={question.cta ?? ''}
+                  placeholder="Submit another"
+                  onChange={(e) =>
+                    onChange({ cta: e.target.value || undefined } as Partial<Question>)
+                  }
+                />
+              </Field>
+            )}
+          </>
         )}
 
         {(question.type === 'short_text' ||
