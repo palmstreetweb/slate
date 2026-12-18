@@ -68,7 +68,8 @@ body > [data-slate-forms][data-theme-name='slate']:not(.slate-loading) {
   white-space: nowrap;
 }
 
-[data-slate-forms][data-theme-name='slate'] .slate-brand {
+[data-slate-forms][data-theme-name='slate']
+  .slate-brand:not(:is(.slate-canvas-frame, .slate-preview) .slate-brand) {
   display: inline-flex;
   align-items: center;
   gap: 14px;
@@ -83,12 +84,15 @@ body > [data-slate-forms][data-theme-name='slate']:not(.slate-loading) {
     opacity 0.2s ease;
 }
 
-[data-slate-forms][data-theme-name='slate'] .slate-brand:hover {
+[data-slate-forms][data-theme-name='slate']
+  .slate-brand:not(:is(.slate-canvas-frame, .slate-preview) .slate-brand):hover {
   transform: translateX(2px);
   opacity: 0.92;
 }
 
-[data-slate-forms][data-theme-name='slate'] .slate-brand svg {
+[data-slate-forms][data-theme-name='slate']
+  .slate-brand:not(:is(.slate-canvas-frame, .slate-preview) .slate-brand)
+  svg {
   display: block;
   flex-shrink: 0;
 }
@@ -1313,7 +1317,8 @@ body > [data-slate-forms][data-theme-name='slate']:not(.slate-loading) {
   [data-slate-forms][data-theme-name='slate'] .slate-icon-btn,
   [data-slate-forms][data-theme-name='slate'] .slate-btn,
   [data-slate-forms][data-theme-name='slate'] .slate-tab,
-  [data-slate-forms][data-theme-name='slate'] .slate-brand,
+  [data-slate-forms][data-theme-name='slate']
+    .slate-brand:not(:is(.slate-canvas-frame, .slate-preview) .slate-brand),
   [data-slate-forms][data-theme-name='slate'] .slate-badge {
     transition: none;
   }
