@@ -501,7 +501,7 @@ function EmptyDemo({ mode, reduce }: Common) {
             </div>
             <p className="slate-empty-title">Your library is empty</p>
             <p className="slate-empty-copy">
-              Build with AI or New form live in the top right — pick whichever fits.
+              Magic build or New form live in the top right — pick whichever fits.
             </p>
           </div>
         </StudioSurface>

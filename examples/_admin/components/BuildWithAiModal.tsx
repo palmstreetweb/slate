@@ -331,7 +331,7 @@ export function BuildWithAiModal({ open, onClose, onReady }: Props) {
           aria-labelledby="slate-ai-title"
           onClick={(e) => e.stopPropagation()}
         >
-          <p className="slate-ai-kicker">Build with AI</p>
+          <p className="slate-ai-kicker">Magic build</p>
           <h2 id="slate-ai-title" className="slate-dialog-title">
             {reviewing ? 'Here’s a draft.' : 'Describe your perfect form'}
           </h2>

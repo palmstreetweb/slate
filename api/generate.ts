@@ -85,14 +85,14 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
 // "for now", not "today": the studio swaps "after the daily reset" for the owner's own
 // time, which in US time zones is often later the same day ("after 5:00 PM today").
 export const AI_QUOTA_USER_MESSAGE =
-  'You’ve used your Build with AI drafts for now. You can make more after the daily reset.';
+  'You’ve used your Magic build drafts for now. You can make more after the daily reset.';
 export const AI_QUOTA_GLOBAL_MESSAGE =
-  'Build with AI is fully booked right now. You can make more after the daily reset.';
+  'Magic build is fully booked right now. You can make more after the daily reset.';
 export const AI_QUOTA_UNAVAILABLE_MESSAGE =
-  'Build with AI isn’t available right now. Try again in a few minutes.';
+  'Magic build isn’t available right now. Try again in a few minutes.';
 export const AI_BUSY_MESSAGE = 'The AI is busy right now. Try again in a minute.';
 export const AI_BROKEN_MESSAGE =
-  'Build with AI isn’t working right now. Build the form by hand, or try again later.';
+  'Magic build isn’t working right now. Build the form by hand, or try again later.';
 export const AI_FAILED_MESSAGE = 'Something went wrong building your form. Try again.';
 const ONLY_PDF_MESSAGE = 'Only PDFs work here for now. Save it as a PDF and try again.';
 const FILE_MISSING_MESSAGE = 'That file didn’t come through. Attach it again.';
@@ -235,7 +235,7 @@ async function handleGenerate(request: Request): Promise<Response> {
 
   if (!process.env.ANTHROPIC_API_KEY?.trim()) {
     console.error('[slate] generate: ANTHROPIC_API_KEY is not set');
-    return json({ error: 'Build with AI isn’t available here.', retry: false }, 503);
+    return json({ error: 'Magic build isn’t available here.', retry: false }, 503);
   }
 
   let prompt = '';

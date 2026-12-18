@@ -271,7 +271,7 @@ export function Dashboard() {
         actions: (
           <>
             <button type="button" className="slate-btn" onClick={openAi} disabled={creating}>
-              <SparkleIcon /> Build with AI
+              <SparkleIcon /> Magic build
             </button>
             <button
               type="button"
@@ -298,7 +298,7 @@ export function Dashboard() {
               quota && quota.used >= quota.max ? `Limit of ${quota.max} forms reached` : undefined
             }
           >
-            <SparkleIcon /> Build with AI
+            <SparkleIcon /> Magic build
           </button>
           <button
             type="button"
@@ -506,7 +506,7 @@ export function Dashboard() {
           <p className="slate-empty-copy">
             {trashed.length > 0
               ? `Restore a form from Trash, or start a new one ${phone ? 'below' : 'from the top right'}.`
-              : `Build with AI or New form live ${phone ? 'at the bottom' : 'in the top right'} — pick whichever fits.`}
+              : `Magic build or New form live ${phone ? 'at the bottom' : 'in the top right'} — pick whichever fits.`}
           </p>
         </div>
       ) : (
