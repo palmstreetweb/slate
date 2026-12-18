@@ -30,6 +30,7 @@ export type Route =
   | { name: 'fill'; slug: string }
   | { name: 'dropLab' }
   | { name: 'motion' }
+  | { name: 'monoPreview' }
   | { name: 'notfound'; path: string };
 
 const NAVIGATE_EVENT = 'slate-navigate';
@@ -73,6 +74,7 @@ export function matchRoute(path: string): Route {
   if (path === '/settings') return { name: 'settings' };
   if (path === '/lab/drop') return { name: 'dropLab' };
   if (path === '/motion') return { name: 'motion' };
+  if (path === '/mono-preview') return { name: 'monoPreview' };
   if (path === '/forms/new') return { name: 'editor', formId: null };
 
   if (path === '/r') {
@@ -150,6 +152,8 @@ export function routeKey(route: Route): string {
       return '/lab/drop';
     case 'motion':
       return '/motion';
+    case 'monoPreview':
+      return '/mono-preview';
     case 'notfound':
       return route.path;
   }
