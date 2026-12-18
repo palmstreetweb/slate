@@ -12,7 +12,10 @@ concurrency:
 jobs:
   ci:
     name: lint · typecheck · test · build
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is rolling to 26.04, where `playwright install
+    # --with-deps chromium` fails ("does not support chromium on
+    # ubuntu26.04-x64"). Move up once Playwright supports it.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     strategy:
