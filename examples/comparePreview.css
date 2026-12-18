@@ -1,0 +1,323 @@
+/* Throwaway live preview styles for Adult vs Juvenile comparison options — delete after merge. */
+
+.cp-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #111317;
+  color: #f2efe8;
+  font-family:
+    'Inter',
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+.cp-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 18px;
+  background: #181c22;
+  border-bottom: 1px solid #2b313c;
+}
+
+.cp-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cp-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8f98a6;
+  margin-right: 4px;
+  font-weight: 600;
+}
+
+.cp-pill {
+  border: 1px solid #323946;
+  background: #21262f;
+  color: #e6e2da;
+  border-radius: 7px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.cp-pill:hover {
+  border-color: #6b7688;
+}
+
+.cp-pill--active {
+  background: #f2efe8;
+  color: #15181d;
+  border-color: #f2efe8;
+  font-weight: 600;
+}
+
+.cp-note {
+  padding: 10px 18px;
+  background: #14171c;
+  border-bottom: 1px solid #242933;
+  font-size: 13px;
+  color: #b5bcc7;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.cp-note strong {
+  color: #f2efe8;
+}
+
+.cp-viewport-wrap {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+}
+
+.cp-viewport-wrap--desktop {
+  padding: 0;
+}
+
+.cp-frame {
+  width: 100%;
+  min-height: calc(100vh - 104px);
+  overflow: hidden;
+  position: relative;
+}
+
+.cp-frame--phone {
+  width: 375px;
+  min-height: 667px;
+  height: 760px;
+  border-radius: 24px;
+  border: 6px solid #2a303a;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.55);
+  overflow-y: auto;
+}
+
+.cp-frame--phone [data-slate-forms] {
+  min-height: 100%;
+}
+
+.cp-frame--phone [data-slate-forms] .slate-stage {
+  min-height: 100%;
+  padding-top: 72px;
+}
+
+/* ---------- Prototype UI inside [data-slate-forms] (CSS variables only!) ---------- */
+
+/* 2. Question Tag Pill next to step badge */
+[data-slate-forms] .cp-step-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+[data-slate-forms] .cp-step-row .slate-step-badge {
+  margin-bottom: 0;
+}
+
+[data-slate-forms] .cp-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--slate-accent);
+  color: var(--slate-on-accent);
+  font-family: var(--slate-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-slate-forms] .cp-tag-pill--alt {
+  background: var(--slate-text);
+  color: var(--slate-bg);
+}
+
+/* 4. Pinned collapsible Scenario Context Card */
+[data-slate-forms] .cp-context-card {
+  margin-bottom: 22px;
+  border: var(--slate-border-width) solid var(--slate-border-md);
+  border-radius: var(--slate-radius);
+  background: var(--slate-bg-2);
+  overflow: hidden;
+}
+
+[data-slate-forms] .cp-context-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  color: var(--slate-text);
+  font-family: var(--slate-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: left;
+}
+
+[data-slate-forms] .cp-context-body {
+  margin: 0;
+  padding: 0 14px 14px;
+  font-family: var(--slate-font-body);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--slate-muted);
+}
+
+/* 3. Tabbed Multi-Choice ("Compare Groups") */
+[data-slate-forms] .cp-group-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 22px 0 8px;
+  padding: 5px;
+  border-radius: var(--slate-radius);
+  background: var(--slate-bg-2);
+  border: var(--slate-border-width) solid var(--slate-border-md);
+}
+
+[data-slate-forms] .cp-group-tab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 14px;
+  border: none;
+  border-radius: calc(var(--slate-radius) - 4px);
+  background: transparent;
+  color: var(--slate-text);
+  font-family: var(--slate-font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+
+[data-slate-forms] .cp-group-tab--active {
+  background: var(--slate-accent);
+  color: var(--slate-on-accent);
+}
+
+[data-slate-forms] .cp-group-count {
+  font-family: var(--slate-font-mono);
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.14);
+}
+
+/* Mini studio outline preview strip for Option 2 */
+.cp-editor-strip {
+  margin-top: 28px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #181c22;
+  border: 1px solid #2b313c;
+  color: #f2efe8;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.cp-editor-strip-title {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8f98a6;
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+
+.cp-editor-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #c8cdd6;
+  cursor: pointer;
+}
+
+.cp-editor-row--active {
+  background: #232934;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.cp-editor-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e2552b;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.cp-editor-tag--alt {
+  background: #3a4250;
+  color: #f2efe8;
+}
+
+/* Summary comparison preview card on Option 3 */
+[data-slate-forms] .cp-summary-card {
+  margin-top: 24px;
+  padding: 16px;
+  border-radius: var(--slate-radius);
+  background: var(--slate-bg-2);
+  border: var(--slate-border-width) solid var(--slate-border-md);
+}
+
+[data-slate-forms] .cp-summary-heading {
+  margin: 0 0 10px;
+  font-family: var(--slate-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate-muted);
+}
+
+[data-slate-forms] .cp-summary-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+  border-top: 1px solid var(--slate-border);
+  font-size: 13px;
+}
