@@ -33,7 +33,9 @@ vi.mock('../examples/_admin/neon/client.js', () => ({
       }),
       upsert: async (row: Record<string, unknown>) => {
         db.upserts.push(row);
-        return db.failUpserts ? { error: { message: 'TypeError: Failed to fetch' } } : { error: null };
+        return db.failUpserts
+          ? { error: { message: 'TypeError: Failed to fetch' } }
+          : { error: null };
       },
       delete: () => ({
         eq: async () =>
@@ -247,5 +249,26 @@ describe('a create that fails (audit B13)', () => {
     expect(events).toHaveLength(1);
     expect(events[0]!.detail.title).toBe('Couldn’t create that form');
     expect(console.error).toHaveBeenCalled();
+  });
+});
+
+describe('automatic retry on transient edit failures', () => {
+  it('retries a failed save automatically after backoff and clears unsaved state once it lands', async () => {
+    const id = await liveForm('Retry Me');
+    vi.useFakeTimers();
+    try {
+      db.failUpserts = true;
+      remote.updateFormRemoteSync(id, { name: 'Edited Name' });
+      await vi.advanceTimersByTimeAsync(10);
+      expect(remote.hasUnsavedFormEditRemote(id)).toBe(true);
+
+      // Connection recovers without an explicit offline/online transition
+      db.failUpserts = false;
+      await vi.advanceTimersByTimeAsync(2_100);
+      expect(remote.hasUnsavedFormEditRemote(id)).toBe(false);
+      expect(db.upserts.at(-1)?.name).toBe('Edited Name');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

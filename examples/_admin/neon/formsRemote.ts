@@ -72,6 +72,7 @@ export function isSharedFormRemote(form: FormRecord | null | undefined): boolean
 
 /** Drop a shared form from local cache after the signed-in user leaves it (ADR-077). */
 export function dropSharedFormLocal(formId: string): void {
+  clearRetryTimer(formId);
   queuedFormWrite.delete(formId);
   queuedWaiters.delete(formId);
   unsavedFormIds.delete(formId);
@@ -101,6 +102,9 @@ export function isFormsHydrated(): boolean {
 /** Drop cached rows (e.g. on sign-out). Next hydrate refetches from Postgres. */
 export function clearFormsRemoteCache(): void {
   writeGeneration += 1;
+  for (const timer of retryTimers.values()) window.clearTimeout(timer);
+  retryTimers.clear();
+  retryCounts.clear();
   queuedFormWrite.clear();
   queuedWaiters.clear();
   unsavedFormIds.clear();
@@ -641,6 +645,7 @@ function enqueueFormUpsert(form: FormRecord, waiter?: WriteWaiter): void {
         try {
           await upsertForm(latest);
           touchLocal(form.id);
+          clearRetryTimer(form.id);
           unsavedFormIds.delete(form.id);
           emitPersistOk('form', form.id);
           for (const w of waiters) w.onLanded?.();
@@ -653,6 +658,7 @@ function enqueueFormUpsert(form: FormRecord, waiter?: WriteWaiter): void {
           if (!own) {
             unsavedFormIds.add(form.id);
             resendWhenOnline();
+            if (!(err instanceof SessionNotReadyError)) scheduleAutoRetry(form.id);
           }
           reportFormFailure(err, own ? 'delete' : 'save', own, form.id);
           throw err;
@@ -677,17 +683,54 @@ export function hasUnsavedFormEditRemote(formId: string): boolean {
   return unsavedFormIds.has(formId);
 }
 
+const AUTO_RETRY_DELAYS_MS = [2_000, 6_000, 15_000] as const;
+const retryCounts = new Map<string, number>();
+const retryTimers = new Map<string, number>();
+
+function clearRetryTimer(formId: string): void {
+  const timer = retryTimers.get(formId);
+  if (timer !== undefined && typeof window !== 'undefined') window.clearTimeout(timer);
+  retryTimers.delete(formId);
+  retryCounts.delete(formId);
+}
+
+/** Auto-retry transient save blips while online (2s → 6s → 15s) so edits save without user action. */
+function scheduleAutoRetry(formId: string): void {
+  if (typeof window === 'undefined' || deletedFormIds.has(formId)) return;
+  const attempt = retryCounts.get(formId) ?? 0;
+  if (attempt >= AUTO_RETRY_DELAYS_MS.length) return;
+  const existing = retryTimers.get(formId);
+  if (existing !== undefined) window.clearTimeout(existing);
+  retryCounts.set(formId, attempt + 1);
+  const timer = window.setTimeout(() => {
+    retryTimers.delete(formId);
+    if (!unsavedFormIds.has(formId) || deletedFormIds.has(formId)) return;
+    if (queuedFormWrite.has(formId) || formWriteChain.has(formId)) return;
+    const local = read().find((f) => f.id === formId);
+    if (local) enqueueFormUpsert(local);
+  }, AUTO_RETRY_DELAYS_MS[attempt]);
+  retryTimers.set(formId, timer);
+}
+
 let resendHooked = false;
 
-/** When the connection comes back, send each unsaved form again (STU-8). */
+function resendAllUnsaved(): void {
+  for (const id of unsavedFormIds) {
+    const local = read().find((f) => f.id === id);
+    if (local && !queuedFormWrite.has(id) && !formWriteChain.has(id)) {
+      retryCounts.delete(id);
+      enqueueFormUpsert(local);
+    }
+  }
+}
+
+/** When the connection or tab returns, send each unsaved form again (STU-8). */
 function resendWhenOnline(): void {
   if (resendHooked || typeof window === 'undefined') return;
   resendHooked = true;
-  window.addEventListener('online', () => {
-    for (const id of unsavedFormIds) {
-      const local = read().find((f) => f.id === id);
-      if (local && !queuedFormWrite.has(id)) enqueueFormUpsert(local);
-    }
+  window.addEventListener('online', resendAllUnsaved);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') resendAllUnsaved();
   });
 }
 
