@@ -16,8 +16,14 @@ const MATRIX_AND_SCALE_FORM = {
         id: 'q_matrix',
         type: 'matrix',
         title: 'Choose for both',
-        rows: ['Row A', 'Row B'],
-        columns: ['Adult', 'Juvenile'],
+        rows: [
+          { label: 'Row A', value: 'row_a' },
+          { label: 'Row B', value: 'row_b' },
+        ],
+        columns: [
+          { label: 'Adult', value: 'adult' },
+          { label: 'Juvenile', value: 'juvenile' },
+        ],
         multiple: true,
         required: false,
       },
