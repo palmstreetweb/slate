@@ -5037,6 +5037,35 @@ body.slate-editor-resizing * {
   color: var(--slate-muted);
 }
 
+/* Live form collaborators list in SharePanel (ADR-077). */
+[data-slate-forms][data-theme-name='slate'] .slate-share-collab-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+[data-slate-forms][data-theme-name='slate'] .slate-share-collab-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: var(--slate-radius-md);
+  background: var(--slate-bg-3);
+  border: 1px solid var(--slate-border);
+  font-size: var(--slate-fs-sm);
+}
+
+[data-slate-forms][data-theme-name='slate'] .slate-share-collab-email {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--slate-text);
+}
+
 /* Publish has to wait (S10): what to fix, and a way to get there. */
 [data-slate-forms][data-theme-name='slate'] .slate-share-block {
   display: grid;

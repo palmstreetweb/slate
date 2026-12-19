@@ -1875,3 +1875,28 @@ Decision:
 2. **One breath, then rest.** After each step every glow takes one slow breath (4.3–4.9s), then holds still. WCAG 2.2.2 and the ADR-074-era audit rule out motion that starts by itself and runs past 5s with no pause control, so the float is not a loop. The breath restarts by switching between two identical keyframes, not a remount, so the glide is never cut short.
 3. **Cheap to draw.** Glows are radial gradients on HTML layers on a 1080-unit square that covers the art box like SVG `slice` (the box is a size container, so the studio preview frame works too). Only transform, opacity and one color animate; the old SVG redrew an 80-unit Gaussian blur.
 4. **Calm motion** (`prefers-reduced-motion` or the wrapper's `data-reduced-motion`): no transition and no breath; the glows move straight to the step's spots.
+
+## ADR-077 — Live form collaborators (share with another Slate user)
+
+Date: 2026-12-18. Status: proposed.
+
+Context: Each form belongs to one account (`forms.owner_id = auth_uid()`), enforced by RLS (ADR-036, migration 008). Owners who build a form together with a colleague or hand off a live survey to another Slate user had no way to collaborate on the same live form and responses without sharing credentials.
+
+Decision:
+
+1. **Email-keyed collaborator table (`neon/migrations/025_form_collaborators.sql`).** `public.form_collaborators (form_id, email, invited_by, created_at)` keyed on `(form_id, email)` with `on delete cascade` from `forms`. Emails are stored trimmed and lowercased (`CHECK`), matching `public.auth_email()`. No direct Data API table grants; RLS is forced.
+2. **SECURITY DEFINER RPCs only.**
+   - `list_form_collaborators(p_form_id)` — returns collaborators for any user who can access the form (owner or collaborator); returns empty set otherwise (no form-id oracle).
+   - `add_form_collaborator(p_form_id, p_email)` — **owner-only** (`forms.owner_id = auth_uid()`, active form only). Validates email format, rejects self-invite (`COLLABORATOR_SELF`), serializes concurrent adds with an advisory lock, caps at 20 collaborators per form (`COLLABORATOR_LIMIT`), and never reveals whether the invited email already has a Slate account (no enumeration oracle).
+   - `remove_form_collaborator(p_form_id, p_email)` — allowed for the **owner** (any email) or a **collaborator removing themselves** ("Leave shared form").
+3. **RLS and permission boundaries (fail closed).**
+   - `public.is_form_collaborator(p_form_id)` and `public.can_access_form(p_form_id)` are `STABLE SECURITY DEFINER` helpers, preventing RLS recursion.
+   - Collaborators can view active (non-trashed) shared forms, edit/save/republish them, and view/search/export/trash their responses (`forms`, `submissions`, `form_files`).
+   - Owner-only operations stay owner-only: trashing/restoring/permanently deleting the form (`forms` `DELETE` RLS stays `owner_id = auth_uid()`, and `forms_enforce_owner()` freezes both `owner_id` and `deleted_at` when a non-owner updates a form), fill password (`set_form_fill_password`), response email notifications (`set_form_notify_email`), and managing collaborators.
+   - If the owner moves a form to Trash, collaborators immediately lose access (and never see the owner's Trash); restoring it restores their access.
+   - Per-user form quota (`form_quota_status` and client `getFormQuotaRemote`) counts only owned forms (`owner_id = auth_uid()`), never forms shared with the user.
+4. **Studio UX.**
+   - `SharePanel` adds a **Collaborators** section (cloud-only, hidden gracefully if migration 025 is not yet applied or schema cache is stale): owners can add/remove Slate user emails; collaborators see who has access and a **Leave** button to remove themselves.
+   - `Dashboard` shows a subtle **Shared** badge on forms owned by someone else and hides Move to trash on shared forms.
+   - Collaborators save via `.update().eq('id', form.id)` instead of `.upsert()` so edits never enter the `INSERT` path.
+5. **Deploy & rollback.** Deploy order: apply `025_form_collaborators.sql` → `neonctl data-api refresh-schema` → merge/deploy SPA. If the SPA deploys before 025, `collaboratorsRemote.ts` detects missing RPCs and hides the Collaborators section cleanly without errors. Rollback block in `025_form_collaborators.sql` restores 008's policies and 010's `forms_enforce_owner()`.

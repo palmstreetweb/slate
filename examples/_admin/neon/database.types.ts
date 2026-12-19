@@ -190,6 +190,18 @@ export type Database = {
         Args: Record<string, never>;
         Returns: { used: number; max_forms: number }[];
       };
+      list_form_collaborators: {
+        Args: { p_form_id: string };
+        Returns: { email: string; created_at: string }[];
+      };
+      add_form_collaborator: {
+        Args: { p_form_id: string; p_email: string };
+        Returns: string;
+      };
+      remove_form_collaborator: {
+        Args: { p_form_id: string; p_email: string };
+        Returns: boolean;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

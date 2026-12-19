@@ -36,7 +36,9 @@ import { countSubmissions, subscribe as subscribeSubmissions } from '../_submiss
 import { trackedLinkUrl } from '../trackedLinks.js';
 import { closedReason } from '../formClose.js';
 import { CloseRow, TrackedLinks } from './ShareExtras.js';
+import { ShareCollaborators } from './ShareCollaborators.js';
 import { isNeonConfigured } from '../neon/env.js';
+import { isSharedFormRemote } from '../neon/formsRemote.js';
 import { publicFillUrl } from '../neon/publicApi.js';
 import { playUiSound } from '../uiSounds.js';
 import { useToast } from '../toast.js';
@@ -114,6 +116,7 @@ export function SharePanel({ open, onClose, formId, formName, schema, onShowQues
   useFocusTrap(panelRef, open, onClose);
 
   const form = getForm(formId);
+  const sharedWithMe = isNeonConfigured() && isSharedFormRemote(form);
   const isPublished = form?.status === 'published';
   const stale = hasUnpublishedChanges(form);
   const slug = form?.slug ?? formId;
@@ -421,117 +424,119 @@ export function SharePanel({ open, onClose, formId, formName, schema, onShowQues
     </section>
   ) : null;
 
-  const lockRow = cloud ? (
-    <section className="slate-share-lock" aria-label="Password">
-      {lockEditing ? (
-        <form
-          className="slate-share-lock-form"
-          // Our own sentence, not the browser's "Please lengthen this text…" bubble (S26).
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            void applyLock(lockDraft.trim());
-          }}
-        >
-          <input
-            className="slate-input slate-share-lock-input"
-            type="text"
-            value={lockDraft}
-            onChange={(e) => {
-              setLockDraft(e.target.value);
-              setLockError(null);
-            }}
-            // Six characters for any password, word or digits (COPY-R14), as the hint says.
-            placeholder={
-              fillLocked ? 'New password, 6+ characters' : 'At least 6 letters or digits'
-            }
-            aria-label="Form password"
-            aria-describedby={`${titleId}-lock-hint`}
-            aria-invalid={lockError ? true : undefined}
-            minLength={6}
-            maxLength={72}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            data-1p-ignore=""
-            data-lpignore="true"
-            data-bwignore=""
-            autoFocus
-          />
-          <button
-            type="submit"
-            className="slate-btn slate-btn--primary slate-btn--compact"
-            disabled={lockBusy || lockDraft.trim().length === 0}
-          >
-            {lockBusy ? 'Saving…' : 'Set'}
-          </button>
-          <button
-            type="button"
-            className="slate-share-lock-link"
-            onClick={() => {
-              setLockEditing(false);
-              setLockDraft('');
-              setLockError(null);
+  // Fill password and response email notifications are owner-only RPCs (ADR-077).
+  const lockRow =
+    cloud && !sharedWithMe ? (
+      <section className="slate-share-lock" aria-label="Password">
+        {lockEditing ? (
+          <form
+            className="slate-share-lock-form"
+            // Our own sentence, not the browser's "Please lengthen this text…" bubble (S26).
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              void applyLock(lockDraft.trim());
             }}
           >
-            Cancel
-          </button>
-        </form>
-      ) : (
-        <div className="slate-share-lock-row">
-          <span className="slate-share-lock-label">
-            <LockGlyph />
-            {fillLocked ? 'Locked' : 'Password'}
-          </span>
-          {fillLocked ? (
-            <span className="slate-share-lock-actions">
-              <button
-                type="button"
-                className="slate-share-lock-link"
-                onClick={() => setLockEditing(true)}
-                disabled={lockBusy}
-              >
-                Change
-              </button>
-              <button
-                type="button"
-                className="slate-share-lock-link"
-                onClick={() => void applyLock('')}
-                disabled={lockBusy}
-              >
-                {lockBusy ? 'Removing…' : 'Remove'}
-              </button>
-            </span>
-          ) : (
+            <input
+              className="slate-input slate-share-lock-input"
+              type="text"
+              value={lockDraft}
+              onChange={(e) => {
+                setLockDraft(e.target.value);
+                setLockError(null);
+              }}
+              // Six characters for any password, word or digits (COPY-R14), as the hint says.
+              placeholder={
+                fillLocked ? 'New password, 6+ characters' : 'At least 6 letters or digits'
+              }
+              aria-label="Form password"
+              aria-describedby={`${titleId}-lock-hint`}
+              aria-invalid={lockError ? true : undefined}
+              minLength={6}
+              maxLength={72}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              data-1p-ignore=""
+              data-lpignore="true"
+              data-bwignore=""
+              autoFocus
+            />
+            <button
+              type="submit"
+              className="slate-btn slate-btn--primary slate-btn--compact"
+              disabled={lockBusy || lockDraft.trim().length === 0}
+            >
+              {lockBusy ? 'Saving…' : 'Set'}
+            </button>
             <button
               type="button"
-              role="switch"
-              aria-checked={false}
-              aria-label="Require a password to fill this form"
-              className="slate-share-lock-switch"
-              onClick={() => setLockEditing(true)}
+              className="slate-share-lock-link"
+              onClick={() => {
+                setLockEditing(false);
+                setLockDraft('');
+                setLockError(null);
+              }}
             >
-              <span aria-hidden />
+              Cancel
             </button>
-          )}
-        </div>
-      )}
-      {lockError ? (
-        <p className="slate-share-lock-error" role="alert" id={`${titleId}-lock-hint`}>
-          {lockError}
-        </p>
-      ) : lockEditing ? (
-        // The rule up front, so a short password isn't a mystery (S26).
-        <p className="slate-share-lock-hint" id={`${titleId}-lock-hint`}>
-          At least 6 characters. People type it once per visit.
-        </p>
-      ) : null}
-    </section>
-  ) : null;
+          </form>
+        ) : (
+          <div className="slate-share-lock-row">
+            <span className="slate-share-lock-label">
+              <LockGlyph />
+              {fillLocked ? 'Locked' : 'Password'}
+            </span>
+            {fillLocked ? (
+              <span className="slate-share-lock-actions">
+                <button
+                  type="button"
+                  className="slate-share-lock-link"
+                  onClick={() => setLockEditing(true)}
+                  disabled={lockBusy}
+                >
+                  Change
+                </button>
+                <button
+                  type="button"
+                  className="slate-share-lock-link"
+                  onClick={() => void applyLock('')}
+                  disabled={lockBusy}
+                >
+                  {lockBusy ? 'Removing…' : 'Remove'}
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={false}
+                aria-label="Require a password to fill this form"
+                className="slate-share-lock-switch"
+                onClick={() => setLockEditing(true)}
+              >
+                <span aria-hidden />
+              </button>
+            )}
+          </div>
+        )}
+        {lockError ? (
+          <p className="slate-share-lock-error" role="alert" id={`${titleId}-lock-hint`}>
+            {lockError}
+          </p>
+        ) : lockEditing ? (
+          // The rule up front, so a short password isn't a mystery (S26).
+          <p className="slate-share-lock-hint" id={`${titleId}-lock-hint`}>
+            At least 6 characters. People type it once per visit.
+          </p>
+        ) : null}
+      </section>
+    ) : null;
 
   // ADR-072: needs 023 in the cloud; without it the switch would do nothing.
   const notifyRow =
-    cloud && form && supportsNotifyEmail() ? (
+    cloud && !sharedWithMe && form && supportsNotifyEmail() ? (
       <section className="slate-share-lock slate-share-notify" aria-label="Email">
         <div className="slate-share-lock-row">
           <span className="slate-share-lock-label" id={`${titleId}-notify-label`}>
@@ -557,6 +562,12 @@ export function SharePanel({ open, onClose, formId, formName, schema, onShowQues
           </p>
         ) : null}
       </section>
+    ) : null;
+
+  // ADR-077: live form collaborators (cloud-only; hides itself before migration 025).
+  const collabRow =
+    cloud && form ? (
+      <ShareCollaborators formId={formId} sharedWithMe={sharedWithMe} onLeftForm={onClose} />
     ) : null;
 
   return createPortal(
@@ -669,6 +680,8 @@ export function SharePanel({ open, onClose, formId, formName, schema, onShowQues
 
                 {closeRow}
 
+                {collabRow}
+
                 <section className="slate-share-scan" aria-label="QR code">
                   <div className="slate-share-qr-frame" aria-hidden={!qr}>
                     {qr ? (
@@ -748,6 +761,7 @@ export function SharePanel({ open, onClose, formId, formName, schema, onShowQues
                 {lockRow}
                 {notifyRow}
                 {closeRow}
+                {collabRow}
               </>
             )}
           </div>

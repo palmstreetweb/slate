@@ -48,7 +48,7 @@ import {
   shouldAnimateFormGrid,
 } from '../formGridFlip.js';
 import { isNeonConfigured } from '../neon/env.js';
-import { refreshFormsRemote } from '../neon/formsRemote.js';
+import { isSharedFormRemote, refreshFormsRemote } from '../neon/formsRemote.js';
 import { FORM_QUOTA_MAX, formQuotaUserMessage, isFormQuotaError } from '../formQuota.js';
 import { BuildWithAiModal, SparkleIcon } from '../components/BuildWithAiModal.js';
 import { markAiDraft, type GeneratedDraft } from '../ai/client.js';
@@ -595,6 +595,7 @@ function FormCard({
 }) {
   const [shareOpen, setShareOpen] = useState(false);
   const [shareName, setShareName] = useState(form.name);
+  const shared = isNeonConfigured() && isSharedFormRemote(form);
   const promptFormTitle = usePromptFormTitle();
   const subCount = countSubmissions(form.id);
   const lastAt = lastSubmissionAt(form.id);
@@ -654,6 +655,7 @@ function FormCard({
             ) : (
               <span className="slate-badge">Draft</span>
             )}
+            {shared ? <span className="slate-badge">Shared</span> : null}
             {form.status === 'published' && !closedReason(form, subCount) && form.closesAt ? (
               <span className="slate-badge">closes {formatCloseTime(form.closesAt)}</span>
             ) : null}
@@ -690,9 +692,11 @@ function FormCard({
           <FormCardIconBtn label="Duplicate" sound="create" onClick={onDuplicate}>
             <IconDuplicate />
           </FormCardIconBtn>
-          <FormCardIconBtn label="Move to trash" danger onClick={onDelete}>
-            <IconDelete />
-          </FormCardIconBtn>
+          {!shared ? (
+            <FormCardIconBtn label="Move to trash" danger onClick={onDelete}>
+              <IconDelete />
+            </FormCardIconBtn>
+          ) : null}
         </div>
       </div>
 
