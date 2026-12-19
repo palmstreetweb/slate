@@ -19,6 +19,8 @@ import { getCurrentAuthEmailRemote } from '../neon/formsRemote.js';
 import { dropSharedForm } from '../_formsStore.js';
 import { useToast } from '../toast.js';
 import { navigate } from '../_router.js';
+import { copyText } from '../shareUrls.js';
+import { playUiSound } from '../uiSounds.js';
 
 type Props = {
   formId: string;
@@ -35,6 +37,7 @@ export function ShareCollaborators({ formId, sharedWithMe, onLeftForm }: Props) 
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [removingEmail, setRemovingEmail] = useState<string | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -135,6 +138,19 @@ export function ShareCollaborators({ formId, sharedWithMe, onLeftForm }: Props) 
     }
   };
 
+  const handleCopyEditLink = async () => {
+    const url =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}/forms/${formId}/edit`
+        : `/forms/${formId}/edit`;
+    const ok = await copyText(url);
+    if (ok) {
+      playUiSound('copy');
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    }
+  };
+
   if (sharedWithMe) {
     const myEmail = getCurrentAuthEmailRemote();
     return (
@@ -176,18 +192,29 @@ export function ShareCollaborators({ formId, sharedWithMe, onLeftForm }: Props) 
           Collaborators
           {collaborators.length > 0 ? ` (${collaborators.length})` : ''}
         </span>
-        {!adding && !atLimit ? (
-          <button
-            type="button"
-            className="slate-share-lock-link"
-            onClick={() => {
-              setAdding(true);
-              setError(null);
-            }}
-          >
-            Add person
-          </button>
-        ) : null}
+        <span className="slate-share-lock-actions">
+          {collaborators.length > 0 ? (
+            <button
+              type="button"
+              className="slate-share-lock-link"
+              onClick={() => void handleCopyEditLink()}
+            >
+              {linkCopied ? 'Copied link' : 'Copy edit link'}
+            </button>
+          ) : null}
+          {!adding && !atLimit ? (
+            <button
+              type="button"
+              className="slate-share-lock-link"
+              onClick={() => {
+                setAdding(true);
+                setError(null);
+              }}
+            >
+              Add person
+            </button>
+          ) : null}
+        </span>
       </div>
 
       {adding ? (

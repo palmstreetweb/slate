@@ -93,4 +93,51 @@ test.describe('Matrix & Scale selected hover contrast (real Chromium)', () => {
     const scaleHoveredBg = await scaleBtn.evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(scaleHoveredBg).toBe(scaleSelectedBg);
   });
+
+  test('tall Matrix keeps column headers sticky while scrolled to the bottom', async ({ page }) => {
+    const tallMatrixForm = {
+      ...MATRIX_AND_SCALE_FORM,
+      id: 'f_e2e_tall_matrix',
+      schema: {
+        ...MATRIX_AND_SCALE_FORM.schema,
+        questions: [
+          {
+            id: 'q_tall',
+            type: 'matrix',
+            title: 'How do you feel about this scenario?',
+            rows: Array.from({ length: 18 }, (_, i) => ({
+              label: `Feeling statement ${i + 1}`,
+              value: `r_${i + 1}`,
+            })),
+            columns: [
+              { label: 'Adult', value: 'adult' },
+              { label: 'Juvenile', value: 'juvenile' },
+            ],
+            multiple: true,
+            required: false,
+          },
+          { id: 'thanks', type: 'thanks', title: 'Done' },
+        ],
+      },
+    };
+
+    await page.addInitScript((form) => {
+      window.localStorage.setItem('slate-forms', JSON.stringify([form]));
+    }, tallMatrixForm);
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(`/forms/${tallMatrixForm.id}/preview`);
+
+    const lastRow = page.getByText('Feeling statement 18');
+    await expect(lastRow).toBeVisible();
+    const beforeHeadY = (await page.locator('.slate-matrix-head').boundingBox())!.y;
+    await lastRow.scrollIntoViewIfNeeded();
+
+    const headBox = await page.locator('.slate-matrix-head').boundingBox();
+    expect(headBox).not.toBeNull();
+    // Scrolled up from resting position and stayed pinned inside the viewport (never < 0).
+    expect(headBox!.y).toBeLessThan(beforeHeadY);
+    expect(headBox!.y).toBeGreaterThanOrEqual(0);
+    expect(headBox!.y).toBeLessThan(160);
+  });
 });

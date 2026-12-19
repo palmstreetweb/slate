@@ -1228,6 +1228,17 @@
   align-items: stretch;
 }
 
+/* Keep column headers (e.g. Adult / Juvenile) in view while scrolling tall grids. */
+[data-slate-forms] .slate-matrix-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 6px 0;
+  background: color-mix(in srgb, var(--slate-bg) 86%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
 [data-slate-forms] .slate-matrix-colhead {
   font-size: 11px;
   letter-spacing: 0.1em;
