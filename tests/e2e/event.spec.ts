@@ -22,13 +22,20 @@ type Question = {
   title?: string;
   required?: boolean;
   options?: unknown[];
+  acceptLabel?: string;
+  declineLabel?: string;
+};
+
+type PublishedForm = {
+  name: string;
+  questions: Question[];
 };
 
 const isSubmit = (method: string, url: string) =>
   method === 'POST' && /submitresponse/.test(url) && !/op=/.test(url);
 
-/** Opens the form and returns its published questions as the page received them. */
-async function open(page: Page): Promise<Question[]> {
+/** Opens the form and returns its published name and questions as the page received them. */
+async function open(page: Page): Promise<PublishedForm> {
   const res = page.waitForResponse(
     (r) =>
       /submitresponse/.test(r.url()) && /op=form/.test(r.url()) && r.request().method() === 'GET',
@@ -36,7 +43,7 @@ async function open(page: Page): Promise<Question[]> {
   await page.goto(`/forms/${SLUG}`);
   const body = await (await res).json();
   await expect(page.getByRole('button', { name: /^Start/ })).toBeVisible();
-  return body.schema.questions as Question[];
+  return { name: String(body.name ?? ''), questions: body.schema.questions as Question[] };
 }
 
 /** Fakes the submit (unless REAL) and records every payload sent. */
@@ -94,8 +101,12 @@ async function layoutProblems(page: Page): Promise<string[]> {
   });
 }
 
-/** Answers the current question by its LAST option (the one most likely to sit below the fold). */
+/** Answers the current question (Accept on legal; LAST option on choices so below-the-fold options are exercised). */
 async function answer(page: Page, q: Question) {
+  if (q.type === 'legal') {
+    await stage(page).getByRole('radio').first().click();
+    return;
+  }
   if (q.type === 'single_choice') {
     const opts = stage(page).getByRole('radio');
     await opts.last().click();
@@ -138,10 +149,12 @@ test('an attendee can finish the whole form, and it lays out cleanly on every st
     }
   });
 
-  const questions = await open(page);
+  const { name, questions } = await open(page);
   const asked = questions.filter((q) => q.type !== 'welcome' && q.type !== 'thanks');
   const thanks = questions.find((q) => q.type === 'thanks');
   expect(asked.length).toBeGreaterThan(0);
+  if (name) await expect(page).toHaveTitle(name);
+  await expect(page.locator('body')).not.toContainText(/powered by|palm street/i);
   expect(await layoutProblems(page)).toEqual([]);
 
   await page.getByRole('button', { name: /^Start/ }).click();
@@ -167,9 +180,36 @@ test('an attendee can finish the whole form, and it lays out cleanly on every st
   }
 });
 
+test('declining consent ends the form without sending, and Back returns to accept', async ({
+  page,
+}) => {
+  const bodies = await captureSubmits(page);
+  const { questions } = await open(page);
+  const asked = questions.filter((q) => q.type !== 'welcome' && q.type !== 'thanks');
+  const legalIdx = asked.findIndex((q) => q.type === 'legal');
+  test.skip(legalIdx < 0, 'no legal/consent question');
+
+  await page.getByRole('button', { name: /^Start/ }).click();
+  for (const q of asked.slice(0, legalIdx)) {
+    await expectOn(page, q);
+    await answer(page, q);
+  }
+  const legal = at(asked, legalIdx);
+  await expectOn(page, legal);
+  await stage(page).getByRole('radio').nth(1).click();
+  await expect(title(page)).toHaveText('Thanks for your time.', { timeout: 10_000 });
+  expect(bodies).toEqual([]);
+  expect(await layoutProblems(page)).toEqual([]);
+
+  await page.getByRole('button', { name: /back/ }).click();
+  await expectOn(page, legal);
+  await stage(page).getByRole('radio').first().click();
+  if (asked[legalIdx + 1]) await expectOn(page, at(asked, legalIdx + 1));
+});
+
 test('a required question cannot be skipped', async ({ page }) => {
   await captureSubmits(page);
-  const questions = await open(page);
+  const { questions } = await open(page);
   const firstRequired = questions.find((q) => q.required);
   test.skip(!firstRequired, 'no required question');
   await page.getByRole('button', { name: /^Start/ }).click();
@@ -185,17 +225,19 @@ test('a required question cannot be skipped', async ({ page }) => {
 
 test('back keeps earlier answers', async ({ page }) => {
   await captureSubmits(page);
-  const questions = await open(page);
-  const singles = questions.filter((q) => q.type === 'single_choice');
-  test.skip(singles.length < 2, 'needs two single-choice questions in a row');
-  await page.getByRole('button', { name: /^Start/ }).click();
-  const asked = questions.filter((q) => q.type !== 'welcome');
-  const q1 = at(asked, 0);
-  const q2 = at(asked, 1);
-  test.skip(
-    q1.type !== 'single_choice' || q2.type !== 'single_choice',
-    'first two are not single choice',
+  const { questions } = await open(page);
+  const asked = questions.filter((q) => q.type !== 'welcome' && q.type !== 'thanks');
+  const idx = asked.findIndex(
+    (q, i) => q.type === 'single_choice' && asked[i + 1]?.type === 'single_choice',
   );
+  test.skip(idx < 0, 'needs two single-choice questions in a row');
+  await page.getByRole('button', { name: /^Start/ }).click();
+  for (const q of asked.slice(0, idx)) {
+    await expectOn(page, q);
+    await answer(page, q);
+  }
+  const q1 = at(asked, idx);
+  const q2 = at(asked, idx + 1);
   await expectOn(page, q1);
   await stage(page).getByRole('radio').nth(1).click();
   await expectOn(page, q2);
@@ -206,7 +248,7 @@ test('back keeps earlier answers', async ({ page }) => {
 
 test('a reload mid-form picks up where the attendee left off', async ({ page }) => {
   await captureSubmits(page);
-  const questions = await open(page);
+  const { questions } = await open(page);
   const asked = questions.filter((q) => q.type !== 'welcome' && q.type !== 'thanks');
   test.skip(asked.length < 4, 'form too short');
   await page.getByRole('button', { name: /^Start/ }).click();
@@ -239,7 +281,7 @@ test('a dropped connection on submit keeps the answers and Retry sends them', as
       body: '{"id":"e2e-fake"}',
     });
   });
-  const questions = await open(page);
+  const { questions } = await open(page);
   const asked = questions.filter((q) => q.type !== 'welcome' && q.type !== 'thanks');
   await page.getByRole('button', { name: /^Start/ }).click();
   for (const q of asked) {

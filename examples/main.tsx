@@ -83,6 +83,7 @@ function showLoadFailed(el: HTMLElement): void {
 }
 
 if (respondent) {
+  document.title = 'Form';
   void import('./publicApp.js').then((m) => m.mountPublic(root)).catch(() => showLoadFailed(root));
 } else if (route.name === 'motion') {
   // Motion gallery (ADR-059): a dev demo with built-in schemas. Its own

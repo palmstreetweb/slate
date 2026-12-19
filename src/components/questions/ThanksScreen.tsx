@@ -152,7 +152,7 @@ export function ThanksScreen({
         </button>
       )}
 
-      {status === 'success' && (
+      {status === 'success' && question.allowRestart !== false && (
         <button type="button" className="slate-thanks-restart" onClick={onRestart}>
           {question.cta ?? 'Submit another'}
         </button>

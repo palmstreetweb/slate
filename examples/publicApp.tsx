@@ -79,7 +79,7 @@ function PublicRoutes() {
   if (route.name === 'respond') {
     return (
       <PageTransition routeKey={key}>
-        <Suspense fallback={<LoadingScreen label="Loading form" />}>
+        <Suspense fallback={<LoadingScreen label="Loading form" branded={false} />}>
           <PublicRespond token={route.token} />
         </Suspense>
       </PageTransition>
@@ -111,6 +111,8 @@ function FillCrashFallback() {
 }
 
 export function mountPublic(root: HTMLElement): void {
+  // Never leave the studio's "Slate" title on a respondent's browser tab.
+  document.title = 'Form';
   // Errors only on a respondent's page: no browser tracing, no trace sampling (ADR-071).
   initSentry({ tracing: false });
   createRoot(root, sentryRootOptions()).render(

@@ -119,6 +119,11 @@ export type ThanksQuestion<TId extends string = string> = IdField<TId> & {
   subtitle?: string;
   cta?: string;
   /**
+   * Show the restart button below the confirmation (default `true`). Set to
+   * `false` for one-response surveys so respondents aren't sent back to start.
+   */
+  allowRestart?: boolean;
+  /**
    * Multiple-endings support (ADR-016): several thanks screens may coexist;
    * the first one whose `visibleIf` passes (or that has none) is shown.
    */

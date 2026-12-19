@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Form } from '@/index.js';
 import type { Answers } from '@/index.js';
 import {
@@ -139,6 +139,16 @@ export function PublicFill({ slug }: Props) {
   const uiTheme = detectAdminUiTheme();
   const embedClass = embed ? ' slate-embed' : '';
 
+  // Never leave the studio's "Slate" title on a respondent's browser tab.
+  const pageTitle = form?.name ?? gate?.name ?? closed?.name;
+  useLayoutEffect(() => {
+    const prev = document.title;
+    document.title = pageTitle || 'Form';
+    return () => {
+      document.title = prev;
+    };
+  }, [pageTitle]);
+
   useEffect(() => {
     if (!isNeonConfigured()) {
       setError({ text: FORM_UNAVAILABLE, retry: false });
@@ -262,7 +272,7 @@ export function PublicFill({ slug }: Props) {
   );
 
   if (loading) {
-    return <LoadingScreen label="Loading form" />;
+    return <LoadingScreen label="Loading form" branded={false} embed={embed} />;
   }
 
   if (closed) {
@@ -436,20 +446,8 @@ export function PublicFill({ slug }: Props) {
           />
         </label>
       </div>
-      {/* Embedded, the host page names the form; a line under 100vh would only add a scrollbar. */}
-      {embed ? null : (
-        <p
-          style={{
-            margin: 0,
-            padding: '8px 16px',
-            fontSize: 12,
-            color: 'var(--slate-muted)',
-            textAlign: 'center',
-          }}
-        >
-          {form.name}
-        </p>
-      )}
+      {/* The form's own TopBar already carries its name; anything below 100vh
+          would sit on the raw dark document canvas and force every screen to scroll. */}
     </div>
   );
 }

@@ -45,16 +45,21 @@ export function useMinBootMs(ms: number = LOADING_MIN_MS): boolean {
 type Props = {
   /** Optional status line under the stack. */
   label?: string;
+  /** Show the Slate lockup and chime. Off on respondent pages (no promotional branding). */
+  branded?: boolean;
+  /** Inside a host site's iframe (`?embed=1`): keep the backdrop transparent while loading. */
+  embed?: boolean;
 };
 
-export function LoadingScreen({ label = 'Loading' }: Props) {
+export function LoadingScreen({ label = 'Loading', branded = true, embed = false }: Props) {
   const mode = readSlateMode();
   const uiTheme = detectAdminUiTheme();
 
   useEffect(() => {
+    if (!branded) return;
     // Attempt immediately; if AudioContext is locked, first pointer retries via uiSounds.
     playUiSound('loading');
-  }, []);
+  }, [branded]);
 
   return (
     <div
@@ -62,15 +67,17 @@ export function LoadingScreen({ label = 'Loading' }: Props) {
       data-theme-name="slate"
       data-admin-ui={uiTheme}
       data-theme={mode}
-      className="slate-loading"
+      className={`slate-loading${branded ? '' : ' slate-loading--plain'}${embed ? ' slate-embed slate-loading--embed' : ''}`}
       role="status"
       aria-live="polite"
       aria-busy="true"
       aria-label={label}
     >
-      <div className="slate-loading-brand">
-        <SlateLogo variant="lockup" height={40} />
-      </div>
+      {branded ? (
+        <div className="slate-loading-brand">
+          <SlateLogo variant="lockup" height={40} />
+        </div>
+      ) : null}
       <div className="slate-loading-stack" aria-hidden>
         <span className="slate-loading-bar" />
         <span className="slate-loading-bar" />
