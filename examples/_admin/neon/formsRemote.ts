@@ -49,7 +49,37 @@ let publishedNameColumn = false;
 let closeColumns = false;
 /** The last hydrate read 023's `notify_email` (ADR-072); until then the Share switch is hidden. */
 let notifyColumn = false;
+/** Signed-in user identity from auth settle (ADR-077): separates owned vs shared forms. */
+let currentAuthUid: string | null = null;
+let currentAuthEmail: string | null = null;
 const listeners = new Set<Listener>();
+
+/** Record the signed-in user's uid/email so owned vs shared forms can be distinguished (ADR-077). */
+export function setFormsRemoteAuth(uid: string | null, email?: string | null): void {
+  currentAuthUid = uid || null;
+  currentAuthEmail = email ? email.trim().toLowerCase() : null;
+}
+
+/** Signed-in user's lowercased email, if known from auth settle. */
+export function getCurrentAuthEmailRemote(): string | null {
+  return currentAuthEmail;
+}
+
+/** True when this form belongs to another account and was shared with the signed-in user (ADR-077). */
+export function isSharedFormRemote(form: FormRecord | null | undefined): boolean {
+  return Boolean(form?.ownerId && currentAuthUid && form.ownerId !== currentAuthUid);
+}
+
+/** Drop a shared form from local cache after the signed-in user leaves it (ADR-077). */
+export function dropSharedFormLocal(formId: string): void {
+  clearRetryTimer(formId);
+  queuedFormWrite.delete(formId);
+  queuedWaiters.delete(formId);
+  unsavedFormIds.delete(formId);
+  dropFormSubmissionsLocal(formId);
+  cache = read().filter((f) => f.id !== formId);
+  notify();
+}
 
 /** The database has 019's columns, as of the last hydrate (ADR-063). */
 export function hasCloseColumnsRemote(): boolean {
@@ -72,6 +102,9 @@ export function isFormsHydrated(): boolean {
 /** Drop cached rows (e.g. on sign-out). Next hydrate refetches from Postgres. */
 export function clearFormsRemoteCache(): void {
   writeGeneration += 1;
+  for (const timer of retryTimers.values()) window.clearTimeout(timer);
+  retryTimers.clear();
+  retryCounts.clear();
   queuedFormWrite.clear();
   queuedWaiters.clear();
   unsavedFormIds.clear();
@@ -84,6 +117,8 @@ export function clearFormsRemoteCache(): void {
   publishedNameColumn = false;
   closeColumns = false;
   notifyColumn = false;
+  currentAuthUid = null;
+  currentAuthEmail = null;
   notify();
 }
 
@@ -322,7 +357,9 @@ function uniqueSlug(base: string, excludeId?: string): string {
 }
 
 export function getFormQuotaRemote(): FormQuota {
-  return { used: read().length, max: quotaMax };
+  // Shared forms belong to another account's quota, never this user's (ADR-077).
+  const ownedCount = read().filter((f) => !isSharedFormRemote(f)).length;
+  return { used: ownedCount, max: quotaMax };
 }
 
 export function isAtFormQuotaRemote(): boolean {
@@ -421,6 +458,19 @@ async function upsertForm(form: FormRecord): Promise<void> {
   const write = async () => {
     const neon = getNeon();
     const row = formRecordToRow(form, { publishedName: publishedNameColumn, closeColumns });
+    // Collaborators update an existing form directly so edits never hit INSERT RLS (ADR-077).
+    if (isSharedFormRemote(form)) {
+      const { id: _id, ...patch } = row;
+      const { error } = await neon
+        .from('forms')
+        .update({
+          ...patch,
+          updated_at: form.updatedAt,
+        })
+        .eq('id', form.id);
+      if (error) throw error;
+      return;
+    }
     const { error } = await neon.from('forms').upsert(
       {
         ...row,
@@ -595,6 +645,7 @@ function enqueueFormUpsert(form: FormRecord, waiter?: WriteWaiter): void {
         try {
           await upsertForm(latest);
           touchLocal(form.id);
+          clearRetryTimer(form.id);
           unsavedFormIds.delete(form.id);
           emitPersistOk('form', form.id);
           for (const w of waiters) w.onLanded?.();
@@ -607,6 +658,7 @@ function enqueueFormUpsert(form: FormRecord, waiter?: WriteWaiter): void {
           if (!own) {
             unsavedFormIds.add(form.id);
             resendWhenOnline();
+            if (!(err instanceof SessionNotReadyError)) scheduleAutoRetry(form.id);
           }
           reportFormFailure(err, own ? 'delete' : 'save', own, form.id);
           throw err;
@@ -631,17 +683,54 @@ export function hasUnsavedFormEditRemote(formId: string): boolean {
   return unsavedFormIds.has(formId);
 }
 
+const AUTO_RETRY_DELAYS_MS = [2_000, 6_000, 15_000] as const;
+const retryCounts = new Map<string, number>();
+const retryTimers = new Map<string, number>();
+
+function clearRetryTimer(formId: string): void {
+  const timer = retryTimers.get(formId);
+  if (timer !== undefined && typeof window !== 'undefined') window.clearTimeout(timer);
+  retryTimers.delete(formId);
+  retryCounts.delete(formId);
+}
+
+/** Auto-retry transient save blips while online (2s → 6s → 15s) so edits save without user action. */
+function scheduleAutoRetry(formId: string): void {
+  if (typeof window === 'undefined' || deletedFormIds.has(formId)) return;
+  const attempt = retryCounts.get(formId) ?? 0;
+  if (attempt >= AUTO_RETRY_DELAYS_MS.length) return;
+  const existing = retryTimers.get(formId);
+  if (existing !== undefined) window.clearTimeout(existing);
+  retryCounts.set(formId, attempt + 1);
+  const timer = window.setTimeout(() => {
+    retryTimers.delete(formId);
+    if (!unsavedFormIds.has(formId) || deletedFormIds.has(formId)) return;
+    if (queuedFormWrite.has(formId) || formWriteChain.has(formId)) return;
+    const local = read().find((f) => f.id === formId);
+    if (local) enqueueFormUpsert(local);
+  }, AUTO_RETRY_DELAYS_MS[attempt]);
+  retryTimers.set(formId, timer);
+}
+
 let resendHooked = false;
 
-/** When the connection comes back, send each unsaved form again (STU-8). */
+function resendAllUnsaved(): void {
+  for (const id of unsavedFormIds) {
+    const local = read().find((f) => f.id === id);
+    if (local && !queuedFormWrite.has(id) && !formWriteChain.has(id)) {
+      retryCounts.delete(id);
+      enqueueFormUpsert(local);
+    }
+  }
+}
+
+/** When the connection or tab returns, send each unsaved form again (STU-8). */
 function resendWhenOnline(): void {
   if (resendHooked || typeof window === 'undefined') return;
   resendHooked = true;
-  window.addEventListener('online', () => {
-    for (const id of unsavedFormIds) {
-      const local = read().find((f) => f.id === id);
-      if (local && !queuedFormWrite.has(id)) enqueueFormUpsert(local);
-    }
+  window.addEventListener('online', resendAllUnsaved);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') resendAllUnsaved();
   });
 }
 

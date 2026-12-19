@@ -35,6 +35,7 @@ export function rowToFormRecord(row: DbFormRow): FormRecord {
       ? { trackedSources: cleanTrackedSources(row.tracked_sources) }
       : {}),
     ...(row.notify_email === true ? { notifyEmail: true } : {}),
+    ...(typeof row.owner_id === 'string' && row.owner_id ? { ownerId: row.owner_id } : {}),
   };
 }
 

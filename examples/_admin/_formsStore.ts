@@ -61,7 +61,20 @@ export type FormRecord = {
    * `setFormNotifyEmail`, never by a form save.
    */
   notifyEmail?: boolean;
+  /** Cloud owner's auth uid (ADR-077). Used to distinguish owned vs shared forms. */
+  ownerId?: string;
 };
+
+/** True when this form belongs to another account and was shared with the signed-in user (ADR-077). */
+export function isSharedForm(form: FormRecord | null | undefined): boolean {
+  if (!neonOn()) return false;
+  return remote.isSharedFormRemote(form);
+}
+
+/** Drop a shared form from local cache after the signed-in user leaves it (ADR-077). */
+export function dropSharedForm(formId: string): void {
+  if (remoteOn()) remote.dropSharedFormLocal(formId);
+}
 
 /**
  * True when the live link serves an older snapshot than the editor: the schema

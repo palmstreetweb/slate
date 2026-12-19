@@ -56,6 +56,7 @@ import { sanitizeSchemaLogic } from '../sanitizeSchema.js';
 import { slugify } from '../shareUrls.js';
 import { withBrandLogo } from '../brandLogo.js';
 import { isNeonConfigured } from '../neon/env.js';
+import { hasPendingFormWritesRemote } from '../neon/formsRemote.js';
 import { useToast } from '../toast.js';
 import { playUiSound } from '../uiSounds.js';
 import {
@@ -192,6 +193,7 @@ function FormEditorBody({ formId }: { formId: string }) {
   const [resendAtOpen] = useState(() => seed !== null && hasUnsavedEdits(formId));
   const resendingRef = useRef(resendAtOpen);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
+  const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(
     resendAtOpen ? RESENDING_UNSAVED : null,
   );
@@ -250,18 +252,42 @@ function FormEditorBody({ formId }: { formId: string }) {
       }
       setFormExists(true);
       setLiveForm(form);
-      if (seededRef.current) return;
-      seededRef.current = true;
-      lastSavedRef.current = saveKey(form.name, form.slug, form.schema);
+      const nextSlug = form.slug?.trim() ? slugify(form.slug) : slugify(form.name);
       const sanitized = sanitizeSchemaLogic(form.schema);
+      const remoteKey = saveKey(form.name, nextSlug, sanitized);
+      if (seededRef.current) {
+        // When another tab, device, or collaborator updates this form in the cloud
+        // and this tab has no local writes in flight, adopt the newer remote version
+        // so this tab can never silently overwrite newer edits with a stale copy.
+        if (
+          cloud &&
+          !resendingRef.current &&
+          !hasPendingFormWritesRemote() &&
+          lastSavedRef.current !== null &&
+          remoteKey !== lastSavedRef.current
+        ) {
+          lastSavedRef.current = remoteKey;
+          setName(form.name);
+          setSlug(nextSlug);
+          setSchema(sanitized);
+          setSelectedId((prev) =>
+            sanitized.questions.some((q) => q.id === prev)
+              ? prev
+              : (sanitized.questions[0]?.id ?? ''),
+          );
+        }
+        return;
+      }
+      seededRef.current = true;
+      lastSavedRef.current = remoteKey;
       setName(form.name);
-      setSlug(form.slug?.trim() ? slugify(form.slug) : slugify(form.name));
+      setSlug(nextSlug);
       setSchema(sanitized);
       setSelectedId(sanitized.questions[0]?.id ?? '');
     };
     sync();
     return subscribe(sync);
-  }, [formId]);
+  }, [formId, cloud]);
 
   const getSnapshot = useCallback(
     () => ({
@@ -306,7 +332,13 @@ function FormEditorBody({ formId }: { formId: string }) {
       localSaveWarnedRef.current = false;
       // Sending again a change that never reached the cloud: "Not saved" until it lands.
       if (!resendingRef.current) {
-        setSavedAt(new Date());
+        if (cloud) {
+          // Wait for Neon's `slate-persist-ok` before claiming "Saved" — otherwise
+          // reloading while a write is still in flight looks saved but reverts.
+          setSaving(true);
+        } else {
+          setSavedAt(new Date());
+        }
         setSaveError(null);
       }
     } else {
@@ -321,7 +353,7 @@ function FormEditorBody({ formId }: { formId: string }) {
         });
       }
     }
-  }, [name, slug, schema, formId, toast]);
+  }, [name, slug, schema, formId, toast, cloud]);
 
   useEffect(() => {
     const onPersistError = (event: Event) => {
@@ -329,6 +361,7 @@ function FormEditorBody({ formId }: { formId: string }) {
         .detail;
       // Only this form's own write: every form write names its form (audit B9).
       if (detail?.kind !== 'form' || detail.formId !== formId) return;
+      setSaving(false);
       // The toast comes from the shell (PersistErrorToasts); this is the inline status.
       setSaveError(detail.message || 'Couldn’t save your last change. Check your connection.');
     };
@@ -336,6 +369,7 @@ function FormEditorBody({ formId }: { formId: string }) {
       const detail = (event as CustomEvent<{ kind?: string; formId?: string }>).detail;
       if (detail?.kind !== 'form' || detail.formId !== formId) return;
       resendingRef.current = false;
+      setSaving(false);
       setSaveError(null);
       setSavedAt(new Date());
     };
@@ -778,9 +812,11 @@ function FormEditorBody({ formId }: { formId: string }) {
   // The header has room for a short state; the sentence is in the tooltip and the toast (COPY-X1).
   const saveText = saveError
     ? 'Not saved'
-    : savedAt
-      ? `Saved ${formatTime(savedAt)}`
-      : 'All changes saved';
+    : saving
+      ? 'Saving…'
+      : savedAt
+        ? `Saved ${formatTime(savedAt)}`
+        : 'All changes saved';
 
   return (
     <AdminShell

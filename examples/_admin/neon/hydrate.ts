@@ -9,6 +9,7 @@ import {
   bumpFormsRemoteGeneration,
   clearFormsRemoteCache,
   hydrateFormsRemote,
+  setFormsRemoteAuth,
 } from './formsRemote.js';
 import {
   bumpSubmissionsRemoteGeneration,
@@ -103,6 +104,7 @@ export function hydrateStores(opts?: { force?: boolean }): Promise<void> {
       if (!auth.ok) {
         throw new SessionNotReadyError('Slate couldn’t confirm it’s you yet.');
       }
+      setFormsRemoteAuth(auth.authUid, auth.clientEmail);
       await withTimeout(
         Promise.all([
           hydrateFormsRemote({ soft: true }),
