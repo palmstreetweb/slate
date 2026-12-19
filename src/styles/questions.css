@@ -627,7 +627,7 @@
 }
 
 @media (hover: hover) {
-  [data-slate-forms] .slate-scale-cell:hover {
+  [data-slate-forms] .slate-scale-cell:not(.slate-scale-cell--selected):hover {
     border-color: var(--slate-accent);
     background: var(--slate-accent-lo);
   }
@@ -1270,7 +1270,7 @@
 }
 
 @media (hover: hover) {
-  [data-slate-forms] .slate-matrix-cell:hover {
+  [data-slate-forms] .slate-matrix-cell:not(.slate-matrix-cell--selected):hover {
     border-color: var(--slate-accent);
     background: var(--slate-accent-lo);
   }
