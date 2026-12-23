@@ -94,7 +94,7 @@ test.describe('Matrix & Scale selected hover contrast (real Chromium)', () => {
     expect(scaleHoveredBg).toBe(scaleSelectedBg);
   });
 
-  test('tall Matrix keeps column headers sticky while scrolled to the bottom', async ({ page }) => {
+  test('tall Matrix headers scroll with the grid, with no sticky bar', async ({ page }) => {
     const tallMatrixForm = {
       ...MATRIX_AND_SCALE_FORM,
       id: 'f_e2e_tall_matrix',
@@ -130,14 +130,14 @@ test.describe('Matrix & Scale selected hover contrast (real Chromium)', () => {
 
     const lastRow = page.getByText('Feeling statement 18');
     await expect(lastRow).toBeVisible();
-    const beforeHeadY = (await page.locator('.slate-matrix-head').boundingBox())!.y;
+    const head = page.locator('.slate-matrix-head');
+    await expect(head).toHaveCSS('position', 'static');
+    const beforeHeadY = (await head.boundingBox())!.y;
     await lastRow.scrollIntoViewIfNeeded();
 
-    const headBox = await page.locator('.slate-matrix-head').boundingBox();
+    const headBox = await head.boundingBox();
     expect(headBox).not.toBeNull();
-    // Scrolled up from resting position and stayed pinned inside the viewport (never < 0).
+    // Headers travel with the grid instead of pinning as a bar over the rows.
     expect(headBox!.y).toBeLessThan(beforeHeadY);
-    expect(headBox!.y).toBeGreaterThanOrEqual(0);
-    expect(headBox!.y).toBeLessThan(160);
   });
 });
