@@ -1228,25 +1228,22 @@
   align-items: stretch;
 }
 
-/* Keep column headers (e.g. Adult / Juvenile) in view while scrolling tall grids. */
+/* Column headers use the body face and a hairline, sitting on the form itself. */
 [data-slate-forms] .slate-matrix-head {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  padding: 6px 0;
-  background: color-mix(in srgb, var(--slate-bg) 86%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  padding: 0 0 8px;
+  margin-bottom: 2px;
+  border-bottom: var(--slate-border-width) solid var(--slate-border);
 }
 
 [data-slate-forms] .slate-matrix-colhead {
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  font-family: var(--slate-font-mono);
-  opacity: 0.6;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-family: var(--slate-font-body);
+  color: var(--slate-muted);
   text-align: center;
   align-self: end;
-  padding-bottom: 4px;
+  padding-bottom: 8px;
   text-transform: var(--slate-transform);
   min-width: 0;
   overflow-wrap: normal;

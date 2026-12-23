@@ -81,6 +81,12 @@ describe('layout (GAP-12, GAP-13, GAP-29, GAP-21)', () => {
     const head = /\[data-slate-forms\] \.slate-matrix-colhead \{[^}]*\}/.exec(sheet)![0];
     expect(head).toMatch(/overflow-wrap: normal;/);
     expect(head).not.toMatch(/anywhere/);
+    expect(head).toMatch(/font-family: var\(--slate-font-body\);/);
+    expect(head).not.toMatch(/slate-font-mono/);
+    const bar = /\[data-slate-forms\] \.slate-matrix-head \{[^}]*\}/.exec(sheet)![0];
+    expect(bar).toMatch(/border-bottom:/);
+    expect(bar).not.toMatch(/position: sticky;/);
+    expect(bar).not.toMatch(/backdrop-filter/);
   });
 
   it('AM / PM wraps under the time on a very narrow screen', () => {
