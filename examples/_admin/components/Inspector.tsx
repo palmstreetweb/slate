@@ -900,18 +900,18 @@ export function Inspector({
               onChange={(v) => onChange({ multiple: v } as Partial<Question>)}
               label="Allow Multiple Per Row"
             />
-            <Field label="Rows">
-              <OptionsEditor
-                options={question.rows as Option[]}
-                onChange={(rows) => onChange({ rows } as Partial<Question>)}
-                noun={{ one: 'row', many: 'rows' }}
-              />
-            </Field>
             <Field label="Columns">
               <OptionsEditor
                 options={question.columns as Option[]}
                 onChange={(columns) => onChange({ columns } as Partial<Question>)}
                 noun={{ one: 'column', many: 'columns' }}
+              />
+            </Field>
+            <Field label="Rows">
+              <OptionsEditor
+                options={question.rows as Option[]}
+                onChange={(rows) => onChange({ rows } as Partial<Question>)}
+                noun={{ one: 'row', many: 'rows' }}
               />
             </Field>
           </>

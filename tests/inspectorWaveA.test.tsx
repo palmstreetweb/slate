@@ -27,6 +27,26 @@ function renderInspector(question: Question, all: Question[] = [question]) {
   return { onChange };
 }
 
+describe('Inspector — matrix lists', () => {
+  it('puts Columns above Rows, matching the grid the respondent sees', () => {
+    renderInspector({
+      id: 'grid',
+      type: 'matrix',
+      title: 'Rate each item',
+      rows: [
+        { label: 'Quality', value: 'quality' },
+        { label: 'Speed', value: 'speed' },
+      ],
+      columns: [
+        { label: 'Poor', value: 'poor' },
+        { label: 'Great', value: 'great' },
+      ],
+    });
+    const labels = screen.getAllByText(/^(Columns|Rows)$/, { selector: '.slate-label' });
+    expect(labels.map((el) => el.textContent)).toEqual(['Columns', 'Rows']);
+  });
+});
+
 describe('Inspector — Wave A options', () => {
   it('choice questions get "Allow Other" and, once on, a label', async () => {
     const user = userEvent.setup();
