@@ -23,6 +23,9 @@ import { shakeInvalid } from '@/utils/motion.js';
 import { CHOICE_LETTERS } from '@/utils/letters.js';
 import { OTHER_EMPTY, OtherTextBox, keyRange, useOtherChoice } from './OtherChoice.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionTitle } from './QuestionTitle.js';
+import { CopyLabel } from '../CopyLabel.js';
+import { RichText } from '../RichText.js';
 import { sayAgain } from './ext/fieldMessage.js';
 // `.slate-sr`, the visually hidden region (on demand only, like this field).
 import '@/styles/extensions.css';
@@ -160,9 +163,7 @@ export function MultiChoiceField({
 
   return (
     <div>
-      <h1 id={labelId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={labelId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
       <p className="slate-pick-hint" id={`${labelId}-rule`}>
         {pickHint(question)}
@@ -189,8 +190,12 @@ export function MultiChoiceField({
               >
                 <span className="slate-choice-badge">{CHOICE_LETTERS[i] ?? ''}</span>
                 <span>
-                  {opt.label}
-                  {opt.description && <span className="slate-choice-desc">{opt.description}</span>}
+                  <CopyLabel text={opt.label} copy={`option:${opt.value}`} />
+                  {opt.description && (
+                    <span className="slate-choice-desc" data-slate-copy={`optionDesc:${opt.value}`}>
+                      <RichText text={opt.description} />
+                    </span>
+                  )}
                 </span>
               </button>
               {refused === opt.value ? note : null}

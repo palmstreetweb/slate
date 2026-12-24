@@ -18,6 +18,7 @@ import { geoCenter, geoRadiusKm } from './geo.js';
 import { safeImageSrc, PIN_IMAGE_DATA_MAX } from '@/utils/brandLogo.js';
 import { contactShown } from './contact.js';
 import { PRICE_MAX } from './estimate.js';
+import { plainText } from './richText.js';
 import { isValidIsoDate, isValidTime } from './dateValue.js';
 
 export type SchemaIssue = {
@@ -70,7 +71,7 @@ function leaves(c: Condition): Leaf[] {
 
 /** How the owner knows a question: its title in quotes, cut short. */
 function named(q: Question, start = true): string {
-  const t = typeof q.title == 'string' ? q.title.replace(/\s+/g, ' ').trim() : '';
+  const t = typeof q.title == 'string' ? plainText(q.title).replace(/\s+/g, ' ').trim() : '';
   return t
     ? `“${t.length > 40 ? t.slice(0, 41).replace(/\s\S*$/, '') + '…' : t}”`
     : `${start ? 'A' : 'a'} question with no title`;
@@ -112,7 +113,12 @@ export function checkSchema(questions: ReadonlyArray<Question>): SchemaIssue[] {
       q.type === 'picture_choice'
     ) {
       const o = q.options.find((o) => badPrice(o.price, o.priceMax));
-      if (o) add(q, 'bad_price', `${named(q)}: fix the price${o.label?.trim() ? ` on “${o.label.trim()}”` : ''}.`);
+      if (o)
+        add(
+          q,
+          'bad_price',
+          `${named(q)}: fix the price${plainText(o.label ?? '').trim() ? ` on “${plainText(o.label).trim()}”` : ''}.`,
+        );
     }
     if (q.type === 'number' && badPrice(q.unitPrice, q.unitPriceMax)) {
       add(q, 'bad_price', `${named(q)}: fix the price per unit.`);

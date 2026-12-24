@@ -13,6 +13,7 @@
 
 import { useEffect, useState } from 'react';
 import type { Question, SignupSlot, SignupSlotsQuestion } from '@/index.js';
+import { plainText, reattachMarks } from '@/logic/richText.js';
 import { SLOTS_MAX, SLOT_CAPACITY_MAX } from '@/logic/signup.js';
 import { useConfirm } from '../_confirm.js';
 import {
@@ -104,19 +105,19 @@ function SlotRow({
   // A slot with neither a name nor a day can't be told apart (the engine's bad_slots).
   const note =
     slotNote(problem) ??
-    (!slot.label.trim() && !slot.date ? 'Give this slot a name or a day.' : null);
+    (!plainText(slot.label).trim() && !slot.date ? 'Give this slot a name or a day.' : null);
   const over = taken > slot.capacity;
-  const name = slot.label.trim() || `Slot ${index + 1}`;
+  const name = plainText(slot.label).trim() || `Slot ${index + 1}`;
   return (
     <div className="slate-insp-slot">
       <div className="slate-insp-slot-top">
         <input
           className="slate-input"
-          value={slot.label}
+          value={plainText(slot.label)}
           placeholder="e.g. Sat 10–11am, or Bring drinks"
           aria-label={`Slot ${index + 1} name`}
           maxLength={120}
-          onChange={(e) => onChange({ label: e.target.value })}
+          onChange={(e) => onChange({ label: reattachMarks(slot.label, e.target.value) })}
         />
         <div className="slate-insp-slot-btns">
           <button
@@ -201,11 +202,17 @@ function SlotRow({
       {note ? <GuardNote>{note}</GuardNote> : null}
       <input
         className="slate-input slate-insp-slot-note"
-        value={slot.description ?? ''}
+        value={plainText(slot.description ?? '')}
         placeholder="A short note (optional) — e.g. Meet at the side gate"
         aria-label={`Note under ${name}`}
         maxLength={200}
-        onChange={(e) => onChange({ description: e.target.value || undefined })}
+        onChange={(e) =>
+          onChange({
+            description: e.target.value
+              ? reattachMarks(slot.description ?? '', e.target.value)
+              : undefined,
+          })
+        }
       />
       <p className={`slate-insp-slot-taken${over ? ' is-over' : ''}`} role="status">
         {taken === 0
@@ -255,7 +262,7 @@ export function SignupSlotsSettings({
     const taken = counts.get(slot.value) ?? 0;
     if (taken > 0) {
       const ok = await confirm({
-        title: `Remove “${slot.label.trim() || `Slot ${i + 1}`}”?`,
+        title: `Remove “${plainText(slot.label).trim() || `Slot ${i + 1}`}”?`,
         message: `${taken === 1 ? '1 person has' : `${taken} people have`} signed up for it. They keep their responses and show in the roster as “No longer on the form”. To keep them booked, move them to another slot from Responses → Summary first.`,
         confirmLabel: 'Remove slot',
         danger: true,
@@ -273,9 +280,13 @@ export function SignupSlotsSettings({
       <Field label="What It’s For (Optional)" hint="A line under the title, e.g. where to meet.">
         <textarea
           className="slate-textarea"
-          value={question.body ?? ''}
+          value={plainText(question.body ?? '')}
           rows={2}
-          onChange={(e) => onChange({ body: e.target.value || undefined } as Partial<Question>)}
+          onChange={(e) =>
+            onChange({
+              body: e.target.value ? reattachMarks(question.body ?? '', e.target.value) : undefined,
+            } as Partial<Question>)
+          }
         />
       </Field>
       <div className="slate-inspector-field">

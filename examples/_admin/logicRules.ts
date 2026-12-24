@@ -12,6 +12,7 @@ import { allowsOther, otherLabelOf } from '@/logic/other.js';
 import { IN_AREA_VALUE, OUT_OF_AREA_VALUE, checksArea, hasServiceArea } from '@/logic/address.js';
 import { WAITLIST_VALUE } from '@/logic/signupAnswer.js';
 import { offeredSlots, slotName } from '@/logic/signupView.js';
+import { plainText } from '@/logic/richText.js';
 
 export type LeafOp =
   | 'equals'
@@ -80,7 +81,7 @@ export function isAnswerBearing(q: Question): boolean {
 
 /** Human-readable name for a question — its title, never the internal id. */
 export function displayName(q: Question): string {
-  const title = 'title' in q && typeof q.title === 'string' ? q.title.trim() : '';
+  const title = 'title' in q && typeof q.title === 'string' ? plainText(q.title).trim() : '';
   const base = title || `Untitled ${q.type.replace(/_/g, ' ')}`;
   return base.length > 44 ? `${base.slice(0, 43)}…` : base;
 }

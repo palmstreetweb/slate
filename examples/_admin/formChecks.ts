@@ -21,6 +21,7 @@ import type {
   ScaleQuestion,
   SignupSlot,
 } from '@/index.js';
+import { plainText } from '@/logic/richText.js';
 import { checkSchema, type SchemaIssue } from '@/logic/schemaCheck.js';
 import { contactMode } from '@/logic/contact.js';
 import { acceptTokens } from '@/components/questions/FileUploadField.js';
@@ -121,7 +122,9 @@ const short = (s: string, max = 40) =>
 export function ownerName(q: Question | undefined): string {
   if (!q) return '“A question”';
   const raw =
-    'title' in q && typeof q.title === 'string' ? q.title.replace(/\s+/g, ' ').trim() : '';
+    'title' in q && typeof q.title === 'string'
+      ? plainText(q.title).replace(/\s+/g, ' ').trim()
+      : '';
   const base = raw || `Untitled ${TYPE_LABEL[q.type] ?? 'question'}`;
   return `“${base.length > 60 ? `${base.slice(0, 59)}…` : base}”`;
 }
@@ -364,7 +367,9 @@ export function slotProblems(
   today: string = localToday(),
 ): Array<SlotProblem | null> {
   const key = (s: SignupSlot) =>
-    [(s.label ?? '').trim().toLowerCase(), s.date ?? '', s.start ?? '', s.end ?? ''].join('|');
+    [plainText(s.label ?? '').trim().toLowerCase(), s.date ?? '', s.start ?? '', s.end ?? ''].join(
+      '|',
+    );
   return slots.map((s, i) => {
     const start = clockMinutes(s.start);
     const end = clockMinutes(s.end);
@@ -378,7 +383,7 @@ export function slotProblems(
 
 /** "Morning", or "Slot 2" for a slot with no name. */
 export function slotName(s: SignupSlot, i: number): string {
-  return (s.label ?? '').trim() || `Slot ${i + 1}`;
+  return plainText(s.label ?? '').trim() || `Slot ${i + 1}`;
 }
 
 /* ---------- the checks ---------- */

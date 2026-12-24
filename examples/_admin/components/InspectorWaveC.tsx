@@ -16,6 +16,7 @@ import type {
   Weekday,
   YesNoQuestion,
 } from '@/index.js';
+import { plainText, reattachMarks } from '@/logic/richText.js';
 import { PINS_MAX } from '@/logic/pins.js';
 import {
   LOCATION_SAVES_APPROX,
@@ -254,8 +255,12 @@ export function VoiceNoteSettings({
         <textarea
           className="slate-textarea"
           rows={2}
-          value={question.body ?? ''}
-          onChange={(e) => onChange({ body: e.target.value || undefined } as Partial<Question>)}
+          value={plainText(question.body ?? '')}
+          onChange={(e) =>
+            onChange({
+              body: e.target.value ? reattachMarks(question.body ?? '', e.target.value) : undefined,
+            } as Partial<Question>)
+          }
         />
       </Field>
       <Field

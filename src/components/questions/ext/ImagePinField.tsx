@@ -23,6 +23,7 @@ import { shakeInvalid } from '@/utils/motion.js';
 import { isTypewriterKey } from '@/utils/typewriterKey.js';
 import type { ExtFieldProps } from '../lazyFields.js';
 import { resolveTitle } from '../_resolveTitle.js';
+import { QuestionTitle } from '../QuestionTitle.js';
 import '@/styles/extensions.css';
 import '@/styles/extensions-c.css';
 import { QuestionDescription } from '../QuestionDescription.js';
@@ -222,9 +223,7 @@ export default function ImagePinField({
   const alt = question.imageAlt?.trim() || 'The photo to mark';
   return (
     <div>
-      <h1 id={titleId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={titleId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
       <p className="slate-subtitle slate-pin-lede">
         {limit === 1 ? 'Mark one spot' : `Mark up to ${limit} spots`}

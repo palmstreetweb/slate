@@ -42,6 +42,7 @@ import {
 import { AdminShell } from '../shell/AdminShell.js';
 import { Outline } from '../components/Outline.js';
 import { Canvas } from '../components/Canvas.js';
+import { writeCopy } from '../copyStyle.js';
 import { Inspector } from '../components/Inspector.js';
 import { EditorLayoutShell, type EditorPhoneTab } from '../components/EditorLayoutShell.js';
 import { usePhone } from '../responses/hooks.js';
@@ -1094,7 +1095,17 @@ function FormEditorBody({ formId }: { formId: string }) {
               }}
             />
           }
-          canvas={<Canvas formId={formId} schema={schema} selectedQuestion={selectedQuestion} />}
+          canvas={
+            <Canvas
+              formId={formId}
+              schema={schema}
+              selectedQuestion={selectedQuestion}
+              onCopyChange={(path, next) => {
+                const patch = writeCopy(selectedQuestion, path, next);
+                if (patch) updateQuestion(selectedQuestion.id, patch);
+              }}
+            />
+          }
           inspector={
             <Inspector
               question={selectedQuestion}

@@ -13,6 +13,7 @@ import { useFocusTrap } from '../useFocusTrap.js';
 import { lockBodyScroll } from '../lockBodyScroll.js';
 import { LoadingScreen } from '../shell/LoadingScreen.js';
 import { playUiSound } from '../uiSounds.js';
+import { plainText } from '@/logic/richText.js';
 
 export const REVISE_CHIPS = [
   {
@@ -189,7 +190,7 @@ export function BuildWithAiModal({ open, onClose, onReady }: Props) {
         sourcePromptRef.current = next.sourcePrompt;
         const titles = next.schema.questions
           .filter((q) => q.type !== 'welcome' && q.type !== 'thanks')
-          .map((q) => (typeof q.title === 'string' ? q.title : q.id));
+          .map((q) => (typeof q.title === 'string' ? plainText(q.title) : q.id));
         setDraft(next);
         for (let i = 0; i < titles.length; i += 1) {
           if (token !== genRef.current) return;
@@ -454,7 +455,7 @@ export function BuildWithAiModal({ open, onClose, onReady }: Props) {
                     {middle.map((q) => (
                       <li key={q.id}>
                         <span className="slate-ai-review-type">{TYPE_LABEL[q.type] ?? q.type}</span>
-                        <span className="slate-ai-review-title">{q.title}</span>
+                        <span className="slate-ai-review-title">{plainText(q.title)}</span>
                         {q.showIfField && q.showIfEquals ? (
                           <span className="slate-ai-review-if">
                             if {q.showIfField} = {q.showIfEquals}

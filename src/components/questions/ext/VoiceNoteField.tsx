@@ -34,6 +34,8 @@ import { isTypewriterKey } from '@/utils/typewriterKey.js';
 import type { ExtFieldProps } from '../lazyFields.js';
 import { failedMimes, pickVoiceMime } from './voiceFormat.js';
 import { resolveTitle } from '../_resolveTitle.js';
+import { QuestionTitle } from '../QuestionTitle.js';
+import { RichText } from '../../RichText.js';
 import '@/styles/extensions.css';
 import '@/styles/extensions-c.css';
 import { QuestionDescription } from '../QuestionDescription.js';
@@ -489,11 +491,13 @@ export default function VoiceNoteField({
 
   return (
     <div ref={rootRef}>
-      <h1 id={titleId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={titleId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
-      {question.body ? <p className="slate-subtitle">{question.body}</p> : null}
+      {question.body ? (
+        <p className="slate-subtitle" data-slate-copy="body">
+          <RichText text={question.body} />
+        </p>
+      ) : null}
 
       {phase === 'typed' ? (
         <div className="slate-voice slate-voice--typed">

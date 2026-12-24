@@ -19,6 +19,9 @@ import { validate } from '@/logic/validation.js';
 import { useRegisterFormConfirm } from '@/hooks/useRegisterFormConfirm.js';
 import { shakeInvalid } from '@/utils/motion.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionTitle } from './QuestionTitle.js';
+import { CopyLabel } from '../CopyLabel.js';
+import { plainText } from '@/logic/richText.js';
 import { QuestionDescription } from './QuestionDescription.js';
 
 type Props = {
@@ -117,9 +120,7 @@ export function MatrixField({ question, answers, initialValue, onAnswer, onAdvan
 
   return (
     <div>
-      <h1 id={labelId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={labelId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
 
       <div
@@ -132,7 +133,7 @@ export function MatrixField({ question, answers, initialValue, onAnswer, onAdvan
           <span className="slate-matrix-corner" />
           {question.columns.map((c) => (
             <span key={c.value} className="slate-matrix-colhead">
-              {c.label}
+              <CopyLabel text={c.label} copy={`col:${c.value}`} />
             </span>
           ))}
         </div>
@@ -146,9 +147,11 @@ export function MatrixField({ question, answers, initialValue, onAnswer, onAdvan
                 : ''
             }`}
             role={multiple ? 'group' : 'radiogroup'}
-            aria-label={row.label}
+            aria-label={plainText(row.label)}
           >
-            <span className="slate-matrix-rowlabel">{row.label}</span>
+            <span className="slate-matrix-rowlabel">
+              <CopyLabel text={row.label} copy={`row:${row.value}`} />
+            </span>
             {question.columns.map((col) => {
               const checked = isChecked(row.value, col.value);
               return (
@@ -157,12 +160,14 @@ export function MatrixField({ question, answers, initialValue, onAnswer, onAdvan
                   type="button"
                   role={multiple ? 'checkbox' : 'radio'}
                   aria-checked={checked}
-                  aria-label={`${row.label}: ${col.label}`}
+                  aria-label={`${plainText(row.label)}: ${plainText(col.label)}`}
                   onClick={() => setCell(row.value, col.value)}
                   className={`slate-matrix-cell${checked ? ' slate-matrix-cell--selected' : ''}`}
                 >
                   <span className="slate-matrix-dot" aria-hidden="true" />
-                  <span className="slate-matrix-cell-label">{col.label}</span>
+                  <span className="slate-matrix-cell-label">
+                    <CopyLabel text={col.label} copy={`col:${col.value}`} />
+                  </span>
                 </button>
               );
             })}

@@ -8,6 +8,7 @@
 import type { SignupSlot, SignupSlotsQuestion } from '@/types/Question.js';
 import { isValidIsoDate, isValidTime } from './dateValue.js';
 import { signupSlotsOf } from './signup.js';
+import { plainText } from './richText.js';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = [
@@ -77,7 +78,7 @@ export function slotWhenText(slot: Pick<SignupSlot, 'date' | 'start' | 'end'>): 
 /** The slot's name: its label, else when it is, else its key. */
 export function slotName(slot: SignupSlot | undefined, fallback = ''): string {
   if (!slot) return fallback;
-  return slot.label?.trim() || slotWhenText(slot) || slot.value || fallback;
+  return plainText(slot.label ?? '').trim() || slotWhenText(slot) || slot.value || fallback;
 }
 
 /** Consecutive slots on the same day, each group with its day label ('' for undated). */

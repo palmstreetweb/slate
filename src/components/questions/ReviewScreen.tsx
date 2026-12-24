@@ -17,6 +17,9 @@ import type { DynamicTitle, Question, ReviewQuestion } from '@/types/Question.js
 import type { LooseAnswers } from '@/types/Answers.js';
 import { validate } from '@/logic/validation.js';
 import { reviewText } from '@/logic/reviewText.js';
+import { plainText } from '@/logic/richText.js';
+import { RichText } from '../RichText.js';
+import { QuestionTitle } from './QuestionTitle.js';
 
 type Props = {
   question: ReviewQuestion;
@@ -32,7 +35,7 @@ type Props = {
 
 function titleOf(q: Question, answers: LooseAnswers): string {
   const t = (q as { title: DynamicTitle }).title;
-  return typeof t === 'function' ? t(answers) : t;
+  return plainText(typeof t === 'function' ? t(answers) : t);
 }
 
 export function ReviewScreen({ question, rows, answers, format, onEdit, onAdvance }: Props) {
@@ -40,10 +43,12 @@ export function ReviewScreen({ question, rows, answers, format, onEdit, onAdvanc
 
   return (
     <div>
-      <h1 id={labelId} className="slate-title">
-        {question.title}
-      </h1>
-      {question.subtitle && <p className="slate-subtitle">{question.subtitle}</p>}
+      <QuestionTitle id={labelId} text={question.title} />
+      {question.subtitle && (
+        <p className="slate-subtitle" data-slate-copy="subtitle">
+          <RichText text={question.subtitle} />
+        </p>
+      )}
 
       <dl className="slate-review" aria-labelledby={labelId}>
         {rows.map((q) => {

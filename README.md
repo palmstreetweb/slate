@@ -153,6 +153,8 @@ Every question has `id: string` and (where applicable) an optional `visibleIf?: 
 
 `Option` is `{ label: string; value: string; description?: string; score?: number; price?: number; priceMax?: number; features?: string[]; badge?: string }` (prices and card details from ADR-064). `PictureOption` adds `{ src: string; alt?: string }`. `SignupSlot` is `{ label: string; value: string; capacity: number; date?: string; start?: string; end?: string; description?: string }` (capacity 1–1,000; `date` ISO `YYYY-MM-DD`, times `HH:MM`).
 
+**Phrase styling (ADR-078).** Titles, descriptions, option labels, and other visible copy may wrap a phrase in marks: `Choose [[d=sweep:all that apply]] first.` Flags are `b`, `i`, `u`, `s`, `c`, `d=sweep|center|double|wave|marker|circle|box|scribble|jagged`, and `t=fast|slow`. In the studio, highlight the words on the live preview and use the toolbar. Unmarked copy stays plain text.
+
 **Options added in ADR-063** (Wave A of the question catalog expansion; BUILD_BRIEF §5 stays the canonical v1 table):
 
 - **"Other: ___"** — `allowOther: true` on single / multi / dropdown / picture choice adds an Other choice (next letter key) with a text box. The typed text is stored in place of an option value; text that names an option is stored as that option. In conditions, `OTHER_VALUE` (exported) means "picked Other". Typed Other scores 0.

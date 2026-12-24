@@ -13,6 +13,7 @@ import { signaturePathOf, signatureTypedOf } from '@/logic/signature.js';
 import { pinsOf } from '@/logic/pins.js';
 import { formZipAreas, locationAnswerCore as locationAnswer } from '@/logic/geo.js';
 import { formatDistance, locationDistance } from '@/logic/geoText.js';
+import { plainText } from '@/logic/richText.js';
 import {
   WEEKDAY_SHORT,
   availabilityGrid,
@@ -37,12 +38,13 @@ const CONTACT_PRIORITY = new Set<Question['type']>(['short_text', 'email', 'phon
  */
 function titleOf(q: Question): string {
   if (typeof q.title !== 'string') return TYPE_LABEL[q.type] ?? 'Question';
-  return q.title.replace(/\{\{\s*(?:score|estimate|field:[\w-]+)\s*\}\}/g, '…');
+  return plainText(q.title).replace(/\{\{\s*(?:score|estimate|field:[\w-]+)\s*\}\}/g, '…');
 }
 
 function optionLabel(q: Question, value: string): string | null {
   if (!('options' in q) || !Array.isArray(q.options)) return null;
-  return q.options.find((o) => o.value === value)?.label ?? null;
+  const label = q.options.find((o) => o.value === value)?.label;
+  return label == null ? null : plainText(label);
 }
 
 /** How an answer reads when its option was deleted and only the studio's code for it is left. */

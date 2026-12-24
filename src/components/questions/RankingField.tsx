@@ -23,6 +23,9 @@ import type { RankingQuestion } from '@/types/Question.js';
 import type { LooseAnswers } from '@/types/Answers.js';
 import { useRegisterFormConfirm } from '@/hooks/useRegisterFormConfirm.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionTitle } from './QuestionTitle.js';
+import { CopyLabel } from '../CopyLabel.js';
+import { plainText } from '@/logic/richText.js';
 import { QuestionDescription } from './QuestionDescription.js';
 
 /** A finger rests this long on the grip before the row lifts. */
@@ -91,6 +94,7 @@ export function RankingField({ question, answers, initialValue, onAnswer, onAdva
 
   const labelFor = (value: string) =>
     question.options.find((o) => o.value === value)?.label ?? value;
+  const plainLabel = (value: string) => plainText(labelFor(value));
 
   /** Put `value` at position `to`, from wherever it is now (drag moves can outpace renders). */
   const move = (value: string, to: number) => {
@@ -220,9 +224,7 @@ export function RankingField({ question, answers, initialValue, onAnswer, onAdva
 
   return (
     <div>
-      <h1 id={labelId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={labelId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
 
       <ol ref={listRef} className="slate-ranking" aria-labelledby={labelId}>
@@ -238,14 +240,16 @@ export function RankingField({ question, answers, initialValue, onAnswer, onAdva
             onPointerCancel={endDrag}
           >
             <span className="slate-ranking-pos">{i + 1}</span>
-            <span className="slate-ranking-label">{labelFor(value)}</span>
+            <span className="slate-ranking-label">
+              <CopyLabel text={labelFor(value)} copy={`option:${value}`} />
+            </span>
             <span className="slate-ranking-controls">
               <button
                 type="button"
                 className="slate-ranking-btn"
                 onClick={(e) => nudge(value, i, true, e)}
                 disabled={i === 0}
-                aria-label={`Move ${labelFor(value)} up`}
+                aria-label={`Move ${plainLabel(value)} up`}
               >
                 ↑
               </button>
@@ -254,7 +258,7 @@ export function RankingField({ question, answers, initialValue, onAnswer, onAdva
                 className="slate-ranking-btn"
                 onClick={(e) => nudge(value, i, false, e)}
                 disabled={i === order.length - 1}
-                aria-label={`Move ${labelFor(value)} down`}
+                aria-label={`Move ${plainLabel(value)} down`}
               >
                 ↓
               </button>

@@ -12,6 +12,9 @@ import { shakeInvalid } from '@/utils/motion.js';
 import { ChoiceBadge } from './ChoiceBadge.js';
 import { OTHER_EMPTY, OtherTextBox, keyRange, useOtherChoice } from './OtherChoice.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionTitle } from './QuestionTitle.js';
+import { CopyLabel } from '../CopyLabel.js';
+import { RichText } from '../RichText.js';
 import { QuestionDescription } from './QuestionDescription.js';
 
 type Props = {
@@ -70,9 +73,7 @@ export function SingleChoiceField({
 
   return (
     <div>
-      <h1 id={labelId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={labelId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
 
       <div
@@ -99,8 +100,12 @@ export function SingleChoiceField({
             >
               <ChoiceBadge letter={CHOICE_LETTERS[i] ?? ''} committed={isCommitted} />
               <span>
-                {opt.label}
-                {opt.description && <span className="slate-choice-desc">{opt.description}</span>}
+                <CopyLabel text={opt.label} copy={`option:${opt.value}`} />
+                {opt.description && (
+                  <span className="slate-choice-desc" data-slate-copy={`optionDesc:${opt.value}`}>
+                    <RichText text={opt.description} />
+                  </span>
+                )}
               </span>
             </button>
           );

@@ -26,6 +26,7 @@ import { shakeInvalid } from '@/utils/motion.js';
 import { focusAfter } from '@/utils/focus.js';
 import { FieldError } from './ext/fieldMessage.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionTitle } from './QuestionTitle.js';
 import { QuestionDescription } from './QuestionDescription.js';
 
 type Props = {
@@ -144,9 +145,7 @@ export function DateField({ question, answers, initialValue, onAnswer, onAdvance
 
   return (
     <div>
-      <h1 id={labelId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={labelId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
       <div style={{ marginTop: 24 }}>
         <div ref={rowRef} className="slate-date-row" role="group" aria-labelledby={labelId}>

@@ -17,6 +17,7 @@ exports[`phase 3 question types > file_upload renders drop zone + snapshot 1`] =
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_u_"
     >
       Upload your doc
@@ -89,6 +90,7 @@ exports[`phase 3 question types > matrix renders + snapshot, single-select per r
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_18_"
     >
       Rate each
@@ -108,12 +110,20 @@ exports[`phase 3 question types > matrix renders + snapshot, single-select per r
         <span
           class="slate-matrix-colhead"
         >
-          Poor
+          <span
+            data-slate-copy="col:poor"
+          >
+            Poor
+          </span>
         </span>
         <span
           class="slate-matrix-colhead"
         >
-          Great
+          <span
+            data-slate-copy="col:great"
+          >
+            Great
+          </span>
         </span>
       </div>
       <div
@@ -124,7 +134,11 @@ exports[`phase 3 question types > matrix renders + snapshot, single-select per r
         <span
           class="slate-matrix-rowlabel"
         >
-          Quality
+          <span
+            data-slate-copy="row:quality"
+          >
+            Quality
+          </span>
         </span>
         <button
           aria-checked="false"
@@ -140,7 +154,11 @@ exports[`phase 3 question types > matrix renders + snapshot, single-select per r
           <span
             class="slate-matrix-cell-label"
           >
-            Poor
+            <span
+              data-slate-copy="col:poor"
+            >
+              Poor
+            </span>
           </span>
         </button>
         <button
@@ -157,7 +175,11 @@ exports[`phase 3 question types > matrix renders + snapshot, single-select per r
           <span
             class="slate-matrix-cell-label"
           >
-            Great
+            <span
+              data-slate-copy="col:great"
+            >
+              Great
+            </span>
           </span>
         </button>
       </div>
@@ -169,7 +191,11 @@ exports[`phase 3 question types > matrix renders + snapshot, single-select per r
         <span
           class="slate-matrix-rowlabel"
         >
-          Speed
+          <span
+            data-slate-copy="row:speed"
+          >
+            Speed
+          </span>
         </span>
         <button
           aria-checked="false"
@@ -185,7 +211,11 @@ exports[`phase 3 question types > matrix renders + snapshot, single-select per r
           <span
             class="slate-matrix-cell-label"
           >
-            Poor
+            <span
+              data-slate-copy="col:poor"
+            >
+              Poor
+            </span>
           </span>
         </button>
         <button
@@ -202,7 +232,11 @@ exports[`phase 3 question types > matrix renders + snapshot, single-select per r
           <span
             class="slate-matrix-cell-label"
           >
-            Great
+            <span
+              data-slate-copy="col:great"
+            >
+              Great
+            </span>
           </span>
         </button>
       </div>
@@ -248,6 +282,7 @@ exports[`phase 3 question types > picture_choice renders the image grid + snapsh
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_14_"
     >
       Pick a pet
@@ -277,7 +312,9 @@ exports[`phase 3 question types > picture_choice renders the image grid + snapsh
           >
             A
           </span>
-          <span>
+          <span
+            data-slate-copy="option:cat"
+          >
             Cat
           </span>
         </span>
@@ -302,7 +339,9 @@ exports[`phase 3 question types > picture_choice renders the image grid + snapsh
           >
             B
           </span>
-          <span>
+          <span
+            data-slate-copy="option:dog"
+          >
             Dog
           </span>
         </span>
@@ -327,7 +366,9 @@ exports[`phase 3 question types > picture_choice renders the image grid + snapsh
           >
             C
           </span>
-          <span>
+          <span
+            data-slate-copy="option:bird"
+          >
             Bird
           </span>
         </span>
@@ -366,6 +407,7 @@ exports[`phase 3 question types > ranking renders + snapshot, reorders via butto
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_17_"
     >
       Rank these
@@ -386,7 +428,11 @@ exports[`phase 3 question types > ranking renders + snapshot, reorders via butto
         <span
           class="slate-ranking-label"
         >
-          Alpha
+          <span
+            data-slate-copy="option:a"
+          >
+            Alpha
+          </span>
         </span>
         <span
           class="slate-ranking-controls"
@@ -426,7 +472,11 @@ exports[`phase 3 question types > ranking renders + snapshot, reorders via butto
         <span
           class="slate-ranking-label"
         >
-          Beta
+          <span
+            data-slate-copy="option:b"
+          >
+            Beta
+          </span>
         </span>
         <span
           class="slate-ranking-controls"
@@ -465,7 +515,11 @@ exports[`phase 3 question types > ranking renders + snapshot, reorders via butto
         <span
           class="slate-ranking-label"
         >
-          Gamma
+          <span
+            data-slate-copy="option:c"
+          >
+            Gamma
+          </span>
         </span>
         <span
           class="slate-ranking-controls"
@@ -541,6 +595,7 @@ exports[`question types render > date 1`] = `
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_9_"
     >
       When?
@@ -649,6 +704,7 @@ exports[`question types render > dropdown 1`] = `
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_a_"
     >
       State?
@@ -711,6 +767,7 @@ exports[`question types render > email 1`] = `
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_2_"
     >
       Email?
@@ -777,12 +834,14 @@ exports[`question types render > legal 1`] = `
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_d_"
     >
       Accept terms?
     </h1>
     <p
       class="slate-subtitle slate-legal-body slate-legal-body--md"
+      data-slate-copy="body"
     >
       The fine print.
     </p>
@@ -803,7 +862,9 @@ exports[`question types render > legal 1`] = `
         >
           A
         </span>
-        <span>
+        <span
+          data-slate-copy="choice:accept"
+        >
           I accept
         </span>
       </button>
@@ -818,7 +879,9 @@ exports[`question types render > legal 1`] = `
         >
           B
         </span>
-        <span>
+        <span
+          data-slate-copy="choice:decline"
+        >
           I don't accept
         </span>
       </button>
@@ -858,6 +921,7 @@ exports[`question types render > long_text 1`] = `
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_1_"
     >
       Notes?
@@ -920,6 +984,7 @@ exports[`question types render > multi_choice 1`] = `
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_6_"
     >
       Add-ons?
@@ -948,7 +1013,11 @@ exports[`question types render > multi_choice 1`] = `
           A
         </span>
         <span>
-          A
+          <span
+            data-slate-copy="option:a"
+          >
+            A
+          </span>
         </span>
       </button>
       <button
@@ -963,7 +1032,11 @@ exports[`question types render > multi_choice 1`] = `
           B
         </span>
         <span>
-          B
+          <span
+            data-slate-copy="option:b"
+          >
+            B
+          </span>
         </span>
       </button>
     </div>
@@ -1014,6 +1087,7 @@ exports[`question types render > nps 1`] = `
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_e_"
     >
       Recommend us?
@@ -1162,6 +1236,7 @@ exports[`question types render > number 1`] = `
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_4_"
     >
       Sq ft?
@@ -1227,6 +1302,7 @@ exports[`question types render > phone 1`] = `
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_3_"
     >
       Phone?
@@ -1293,6 +1369,7 @@ exports[`question types render > scale 1`] = `
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_7_"
     >
       Urgency?
@@ -1393,6 +1470,7 @@ exports[`question types render > short_text 1`] = `
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_0_"
     >
       Name?
@@ -1458,6 +1536,7 @@ exports[`question types render > single_choice 1`] = `
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_5_"
     >
       Service?
@@ -1479,7 +1558,11 @@ exports[`question types render > single_choice 1`] = `
           A
         </span>
         <span>
-          One
+          <span
+            data-slate-copy="option:one"
+          >
+            One
+          </span>
         </span>
       </button>
       <button
@@ -1494,9 +1577,14 @@ exports[`question types render > single_choice 1`] = `
           B
         </span>
         <span>
-          Two
+          <span
+            data-slate-copy="option:two"
+          >
+            Two
+          </span>
           <span
             class="slate-choice-desc"
+            data-slate-copy="optionDesc:two"
           >
             the second
           </span>
@@ -1520,11 +1608,13 @@ exports[`question types render > statement 1`] = `
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
     >
       Quick note
     </h1>
     <p
       class="slate-subtitle"
+      data-slate-copy="body"
     >
       We never share your data.
     </p>
@@ -1550,11 +1640,13 @@ exports[`question types render > thanks 1`] = `
   >
     <h1
       class="slate-title"
+      data-slate-copy="title"
     >
       Done.
     </h1>
     <p
       class="slate-subtitle"
+      data-slate-copy="subtitle"
     >
       Talk soon.
     </p>
@@ -1583,6 +1675,7 @@ exports[`question types render > url 1`] = `
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_8_"
     >
       Website?
@@ -1639,11 +1732,13 @@ exports[`question types render > welcome 1`] = `
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
     >
       Hello.
     </h1>
     <p
       class="slate-subtitle"
+      data-slate-copy="subtitle"
     >
       Welcome aboard
     </p>
@@ -1679,6 +1774,7 @@ exports[`question types render > yes_no 1`] = `
   <div>
     <h1
       class="slate-title"
+      data-slate-copy="title"
       id="_r_c_"
     >
       Insured?
@@ -1699,7 +1795,9 @@ exports[`question types render > yes_no 1`] = `
         >
           Y
         </span>
-        <span>
+        <span
+          data-slate-copy="choice:yes"
+        >
           Yes
         </span>
       </button>
@@ -1714,7 +1812,9 @@ exports[`question types render > yes_no 1`] = `
         >
           N
         </span>
-        <span>
+        <span
+          data-slate-copy="choice:no"
+        >
           No
         </span>
       </button>

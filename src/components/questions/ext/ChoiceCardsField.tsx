@@ -24,6 +24,10 @@ import { ChoiceBadge } from '../ChoiceBadge.js';
 import { OTHER_EMPTY, OtherTextBox, keyRange, useOtherChoice } from '../OtherChoice.js';
 import type { ExtFieldProps } from '../lazyFields.js';
 import { resolveTitle } from '../_resolveTitle.js';
+import { QuestionTitle } from '../QuestionTitle.js';
+import { CopyLabel } from '../../CopyLabel.js';
+import { RichText } from '../../RichText.js';
+import { plainText } from '@/logic/richText.js';
 import '@/styles/extensions.css';
 import { QuestionDescription } from '../QuestionDescription.js';
 
@@ -93,9 +97,7 @@ export default function ChoiceCardsField({
 
   return (
     <div>
-      <h1 id={titleId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={titleId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
 
       <div
@@ -119,7 +121,7 @@ export default function ChoiceCardsField({
               type="button"
               role="radio"
               aria-checked={isSelected}
-              aria-label={[opt.label, price, opt.badge].filter(Boolean).join(', ')}
+              aria-label={[plainText(opt.label), price, opt.badge].filter(Boolean).join(', ')}
               aria-describedby={hasDetail ? detailId : undefined}
               onClick={() => {
                 other.close();
@@ -136,7 +138,9 @@ export default function ChoiceCardsField({
               ) : null}
               <span className="slate-pkg-head" aria-hidden="true">
                 <ChoiceBadge letter={CHOICE_LETTERS[i] ?? ''} committed={isCommitted} />
-                <span className="slate-pkg-name">{opt.label}</span>
+                <span className="slate-pkg-name">
+                  <CopyLabel text={opt.label} copy={`option:${opt.value}`} />
+                </span>
               </span>
               {parts ? (
                 <span className="slate-pkg-price" aria-hidden="true">
@@ -152,7 +156,9 @@ export default function ChoiceCardsField({
               {hasDetail ? (
                 <span id={detailId} className="slate-pkg-detail">
                   {opt.description ? (
-                    <span className="slate-pkg-desc">{opt.description}</span>
+                    <span className="slate-pkg-desc" data-slate-copy={`optionDesc:${opt.value}`}>
+                      <RichText text={opt.description} />
+                    </span>
                   ) : null}
                   {features.length ? (
                     <span className="slate-pkg-features">

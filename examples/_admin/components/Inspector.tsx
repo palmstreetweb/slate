@@ -21,6 +21,7 @@ import { TypeIcon } from './TypeIcon.js';
 import { ConditionBuilder, JumpRulesEditor } from './LogicEditor.js';
 import { canPrefill, isValidPrefillKey, RESERVED_LINK_PARAMS } from '@/logic/prefill.js';
 import { SlateNumberInput } from './SlateNumberInput.js';
+import { plainText, reattachMarks } from '@/logic/richText.js';
 import { SlateSelect } from './SlateSelect.js';
 import { Checkbox, CollapsibleSection, Field, Row } from './inspectorParts.js';
 import { GuardNote } from './inspectorGuards.js';
@@ -136,8 +137,12 @@ export function Inspector({
           <Field label="Title">
             <input
               className="slate-input"
-              value={question.title}
-              onChange={(e) => onChange({ title: e.target.value } as Partial<Question>)}
+              value={plainText(question.title)}
+              onChange={(e) => {
+                const title = question.title;
+                if (typeof title !== 'string') return;
+                onChange({ title: reattachMarks(title, e.target.value) } as Partial<Question>);
+              }}
             />
           </Field>
         )}
@@ -160,9 +165,13 @@ export function Inspector({
             <Field label="Description (Optional)">
               <AutoGrowTextarea
                 key={question.id}
-                value={question.description ?? ''}
+                value={plainText(question.description ?? '')}
                 onChange={(description) =>
-                  onChange({ description: description || undefined } as Partial<Question>)
+                  onChange({
+                    description: description
+                      ? reattachMarks(question.description ?? '', description)
+                      : undefined,
+                  } as Partial<Question>)
                 }
               />
             </Field>
@@ -175,9 +184,11 @@ export function Inspector({
           <Field label="Subtitle (Optional)">
             <AutoGrowTextarea
               key={question.id}
-              value={question.subtitle ?? ''}
+              value={plainText(question.subtitle ?? '')}
               onChange={(subtitle) =>
-                onChange({ subtitle: subtitle || undefined } as Partial<Question>)
+                onChange({
+                  subtitle: subtitle ? reattachMarks(question.subtitle ?? '', subtitle) : undefined,
+                } as Partial<Question>)
               }
             />
           </Field>
@@ -187,8 +198,14 @@ export function Inspector({
           <Field label="Body">
             <textarea
               className="slate-textarea"
-              value={question.body ?? ''}
-              onChange={(e) => onChange({ body: e.target.value || undefined } as Partial<Question>)}
+              value={plainText(question.body ?? '')}
+              onChange={(e) =>
+                onChange({
+                  body: e.target.value
+                    ? reattachMarks(question.body ?? '', e.target.value)
+                    : undefined,
+                } as Partial<Question>)
+              }
               rows={3}
             />
           </Field>
@@ -354,9 +371,13 @@ export function Inspector({
             <Field label="Terms / Consent Copy">
               <textarea
                 className="slate-textarea"
-                value={question.body ?? ''}
+                value={plainText(question.body ?? '')}
                 onChange={(e) =>
-                  onChange({ body: e.target.value || undefined } as Partial<Question>)
+                  onChange({
+                    body: e.target.value
+                      ? reattachMarks(question.body ?? '', e.target.value)
+                      : undefined,
+                  } as Partial<Question>)
                 }
                 rows={3}
               />
@@ -1547,7 +1568,7 @@ function OptionNotes<T extends Option>({
   onChange: (opts: T[]) => void;
   noun: { one: string; many: string };
 }) {
-  const blank = options.some((o) => !(o.label ?? '').trim());
+  const blank = options.some((o) => !plainText(o.label ?? '').trim());
   return (
     <>
       {hasSameValues(options) ? (
@@ -1630,11 +1651,11 @@ function OptionsEditor({
         >
           <input
             className="slate-input"
-            value={opt.label}
+            value={plainText(opt.label)}
             placeholder={`Name this ${noun.one}`}
             aria-label={`${noun.one[0]!.toUpperCase()}${noun.one.slice(1)} ${i + 1} name`}
-            aria-invalid={(opt.label ?? '').trim() ? undefined : true}
-            onChange={(e) => update(i, { label: e.target.value })}
+            aria-invalid={plainText(opt.label ?? '').trim() ? undefined : true}
+            onChange={(e) => update(i, { label: reattachMarks(opt.label, e.target.value) })}
             style={{ padding: '6px 8px', fontSize: 13 }}
           />
           {scoring && (
@@ -1682,7 +1703,7 @@ function OptionsEditor({
                 low={opt.price}
                 high={opt.priceMax}
                 currency={currency}
-                label={`Price for ${opt.label}`}
+                label={`Price for ${plainText(opt.label)}`}
                 onChange={(price, priceMax) => update(i, { price, priceMax })}
               />
             </span>
@@ -1803,11 +1824,11 @@ function PictureOptionsEditor({
           >
             <input
               className="slate-input"
-              value={opt.label}
+              value={plainText(opt.label)}
               placeholder="Name this option"
               aria-label={`Option ${i + 1} name`}
-              aria-invalid={(opt.label ?? '').trim() ? undefined : true}
-              onChange={(e) => update(i, { label: e.target.value })}
+              aria-invalid={plainText(opt.label ?? '').trim() ? undefined : true}
+              onChange={(e) => update(i, { label: reattachMarks(opt.label, e.target.value) })}
               style={{ padding: '6px 8px', fontSize: 13 }}
             />
             {scoring && (
@@ -1834,7 +1855,7 @@ function PictureOptionsEditor({
             className="slate-input"
             value={opt.src}
             placeholder="https://… link to a picture"
-            aria-label={`Picture link for ${opt.label || `option ${i + 1}`}`}
+            aria-label={`Picture link for ${plainText(opt.label) || `option ${i + 1}`}`}
             aria-invalid={pictureLinkProblem(opt.src) ? true : undefined}
             style={{ padding: '6px 8px', fontFamily: 'var(--slate-font-mono)', fontSize: 12 }}
             onChange={(e) => update(i, { src: e.target.value })}
@@ -1847,7 +1868,7 @@ function PictureOptionsEditor({
               low={opt.price}
               high={opt.priceMax}
               currency={currency}
-              label={`Price for ${opt.label}`}
+              label={`Price for ${plainText(opt.label)}`}
               onChange={(price, priceMax) => update(i, { price, priceMax })}
             />
           ) : null}

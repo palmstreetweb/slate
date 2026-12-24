@@ -1607,3 +1607,266 @@
   border-color: var(--slate-accent);
   color: var(--slate-on-accent);
 }
+
+/* Phrase styling (ADR-078). Unmarked copy stays a plain text node. */
+[data-slate-forms] .slate-em {
+  font-style: inherit;
+}
+
+[data-slate-forms] .slate-em--bold {
+  font-weight: 700;
+  color: var(--slate-text);
+}
+
+[data-slate-forms] .slate-em--italic {
+  font-style: italic;
+}
+
+[data-slate-forms] .slate-em--accent {
+  color: var(--slate-accent);
+}
+
+[data-slate-forms] .slate-em--strike {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+[data-slate-forms] .slate-em--underline,
+[data-slate-forms] .slate-em--draw {
+  text-underline-offset: 0.18em;
+}
+
+[data-slate-forms] .slate-em--underline {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: var(--slate-accent);
+}
+
+[data-slate-forms] .slate-em--underline.slate-em--strike {
+  text-decoration: underline line-through;
+}
+
+[data-slate-forms] .slate-em--draw-sweep,
+[data-slate-forms] .slate-em--draw-center,
+[data-slate-forms] .slate-em--draw-double,
+[data-slate-forms] .slate-em--draw-wave,
+[data-slate-forms] .slate-em--draw-marker {
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+}
+
+[data-slate-forms] .slate-em--draw-circle,
+[data-slate-forms] .slate-em--draw-box,
+[data-slate-forms] .slate-em--draw-scribble,
+[data-slate-forms] .slate-em--draw-jagged {
+  position: relative;
+}
+
+[data-slate-forms] .slate-em--draw-circle,
+[data-slate-forms] .slate-em--draw-box {
+  padding: 0.06em 0.28em 0.1em;
+  margin: 0 -0.08em;
+}
+
+[data-slate-forms] .slate-em--draw-scribble,
+[data-slate-forms] .slate-em--draw-jagged {
+  padding-bottom: 0.18em;
+}
+
+[data-slate-forms] .slate-em--draw-sweep,
+[data-slate-forms] .slate-em--draw-center {
+  background-image: linear-gradient(var(--slate-accent), var(--slate-accent));
+  background-size: 100% 2px;
+}
+
+[data-slate-forms] .slate-em--draw-sweep {
+  background-position: 0 100%;
+}
+
+[data-slate-forms] .slate-em--draw-center {
+  background-position: 50% 100%;
+}
+
+[data-slate-forms] .slate-em--draw-double {
+  background-image:
+    linear-gradient(var(--slate-accent), var(--slate-accent)),
+    linear-gradient(var(--slate-accent), var(--slate-accent));
+  background-position:
+    0 100%,
+    0 calc(100% - 4px);
+  background-size:
+    100% 1.5px,
+    100% 1.5px;
+}
+
+[data-slate-forms] .slate-em--draw-wave {
+  text-decoration: underline wavy var(--slate-accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
+}
+
+[data-slate-forms] .slate-em--draw-marker {
+  background-image: linear-gradient(
+    rgb(var(--slate-accent-rgb) / 0.28),
+    rgb(var(--slate-accent-rgb) / 0.28)
+  );
+  background-position: 0 100%;
+  background-size: 100% 0.42em;
+}
+
+[data-slate-forms] .slate-em--draw-circle::after,
+[data-slate-forms] .slate-em--draw-box::after,
+[data-slate-forms] .slate-em--draw-scribble::after,
+[data-slate-forms] .slate-em--draw-jagged::after {
+  content: '';
+  position: absolute;
+  background: var(--slate-accent);
+  pointer-events: none;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+[data-slate-forms] .slate-em--draw-circle::after,
+[data-slate-forms] .slate-em--draw-box::after {
+  inset: -0.12em -0.18em -0.08em;
+}
+
+[data-slate-forms] .slate-em--draw-scribble::after,
+[data-slate-forms] .slate-em--draw-jagged::after {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.42em;
+}
+
+[data-slate-forms] .slate-em--draw-scribble::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M1 8c8-6 14 4 22-1s12 5 20-1 13 6 21 0 14 5 22-2 13 4 21-1 8 3 12 1' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M1 8c8-6 14 4 22-1s12 5 20-1 13 6 21 0 14 5 22-2 13 4 21-1 8 3 12 1' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+[data-slate-forms] .slate-em--draw-jagged::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M0 7 8 2 16 8 24 2 32 8 40 2 48 8 56 2 64 8 72 2 80 8 88 2 96 8 104 2 112 8 120 3' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M0 7 8 2 16 8 24 2 32 8 40 2 48 8 56 2 64 8 72 2 80 8 88 2 96 8 104 2 112 8 120 3' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+[data-slate-forms] .slate-em--draw-circle::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40' preserveAspectRatio='none'%3E%3Cpath d='M16 21c3-13 30-17 54-14 20 2 36 11 34 20-3 12-30 16-54 13C28 37 12 30 16 21z' fill='none' stroke='white' stroke-width='2.6'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40' preserveAspectRatio='none'%3E%3Cpath d='M16 21c3-13 30-17 54-14 20 2 36 11 34 20-3 12-30 16-54 13C28 37 12 30 16 21z' fill='none' stroke='white' stroke-width='2.6'/%3E%3C/svg%3E");
+}
+
+[data-slate-forms] .slate-em--draw-box::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40' preserveAspectRatio='none'%3E%3Crect x='3' y='4' width='114' height='32' rx='3' fill='none' stroke='white' stroke-width='2.6'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40' preserveAspectRatio='none'%3E%3Crect x='3' y='4' width='114' height='32' rx='3' fill='none' stroke='white' stroke-width='2.6'/%3E%3C/svg%3E");
+}
+
+[data-slate-forms] .slate-em--time-fast {
+  --slate-em-ms: 350ms;
+}
+
+[data-slate-forms] .slate-em--time-slow {
+  --slate-em-ms: 1200ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slate-forms]:not([data-reduced-motion]) .slate-em--draw-sweep,
+  [data-slate-forms]:not([data-reduced-motion]) .slate-em--draw-double {
+    background-size: 0 2px;
+    animation: slate-em-draw var(--slate-em-ms, 700ms) ease-out 180ms forwards;
+  }
+
+  [data-slate-forms]:not([data-reduced-motion]) .slate-em--draw-center {
+    background-size: 0 2px;
+    animation: slate-em-draw-center var(--slate-em-ms, 700ms) ease-out 180ms forwards;
+  }
+
+  [data-slate-forms]:not([data-reduced-motion]) .slate-em--draw-double {
+    background-size:
+      0 1.5px,
+      0 1.5px;
+    animation: slate-em-draw-double var(--slate-em-ms, 700ms) ease-out 180ms forwards;
+  }
+
+  [data-slate-forms]:not([data-reduced-motion]) .slate-em--draw-wave {
+    clip-path: inset(0 100% 0 0);
+    animation: slate-em-draw-wave var(--slate-em-ms, 700ms) ease-out 180ms forwards;
+  }
+
+  [data-slate-forms]:not([data-reduced-motion]) .slate-em--draw-marker {
+    background-size: 0 0.42em;
+    animation: slate-em-draw-marker var(--slate-em-ms, 700ms) ease-out 180ms forwards;
+  }
+
+  [data-slate-forms]:not([data-reduced-motion]) .slate-em--draw-circle::after,
+  [data-slate-forms]:not([data-reduced-motion]) .slate-em--draw-box::after,
+  [data-slate-forms]:not([data-reduced-motion]) .slate-em--draw-scribble::after,
+  [data-slate-forms]:not([data-reduced-motion]) .slate-em--draw-jagged::after {
+    clip-path: inset(0 100% 0 0);
+    animation: slate-em-draw-wave var(--slate-em-ms, 700ms) ease-out 180ms forwards;
+  }
+}
+
+@keyframes slate-em-draw {
+  from {
+    background-size: 0 2px;
+  }
+  to {
+    background-size: 100% 2px;
+  }
+}
+
+@keyframes slate-em-draw-center {
+  from {
+    background-size: 0 2px;
+  }
+  to {
+    background-size: 100% 2px;
+  }
+}
+
+@keyframes slate-em-draw-double {
+  from {
+    background-size:
+      0 1.5px,
+      0 1.5px;
+  }
+  to {
+    background-size:
+      100% 1.5px,
+      100% 1.5px;
+  }
+}
+
+@keyframes slate-em-draw-wave {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes slate-em-draw-marker {
+  from {
+    background-size: 0 0.42em;
+  }
+  to {
+    background-size: 100% 0.42em;
+  }
+}
+
+[data-slate-forms][data-slate-preview] [data-slate-copy],
+[data-slate-forms][data-slate-preview] [data-slate-copy] * {
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
+}
+
+[data-slate-forms][data-slate-preview] [data-slate-copy]::selection,
+[data-slate-forms][data-slate-preview] [data-slate-copy] *::selection {
+  background: rgb(var(--slate-accent-rgb) / 0.45);
+  color: inherit;
+}

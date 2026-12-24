@@ -25,6 +25,9 @@ import { shakeInvalid } from '@/utils/motion.js';
 import { ChoiceBadge } from './ChoiceBadge.js';
 import { OTHER_EMPTY, OtherTextBox, keyRange, useOtherChoice } from './OtherChoice.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionTitle } from './QuestionTitle.js';
+import { CopyLabel } from '../CopyLabel.js';
+import { plainText } from '@/logic/richText.js';
 import { FieldError, sayAgain } from './ext/fieldMessage.js';
 import { QuestionDescription } from './QuestionDescription.js';
 
@@ -202,9 +205,7 @@ export function PictureChoiceField({
 
   return (
     <div>
-      <h1 id={labelId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={labelId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
       {multiple ? (
         <p className="slate-pick-hint" id={`${labelId}-rule`}>
@@ -242,13 +243,13 @@ export function PictureChoiceField({
             >
               <img
                 src={opt.src || undefined}
-                alt={opt.alt ?? opt.label}
+                alt={opt.alt ?? plainText(opt.label)}
                 className="slate-picture-img"
                 referrerPolicy="no-referrer"
               />
               <span className="slate-picture-caption">
                 <ChoiceBadge letter={CHOICE_LETTERS[i] ?? ''} committed={isCommitted} />
-                <span>{opt.label}</span>
+                <CopyLabel text={opt.label} copy={`option:${opt.value}`} />
               </span>
             </button>
           );
