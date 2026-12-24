@@ -7,7 +7,7 @@
  *   [[b,c:Read this]] before you continue.
  *
  * Flags: b bold, i italic, u underline, s strike, c accent color,
- * d=sweep|center|double|wave|marker|circle|box|scribble|jagged, t=fast|slow.
+ * d=sweep|center|double|marker|circle|box|scribble|jagged, t=fast|slow.
  * Unknown marks stay literal.
  */
 
@@ -15,7 +15,6 @@ export type DrawId =
   | 'sweep'
   | 'center'
   | 'double'
-  | 'wave'
   | 'marker'
   | 'circle'
   | 'box'
@@ -41,7 +40,6 @@ const DRAWS: ReadonlyArray<DrawId> = [
   'sweep',
   'center',
   'double',
-  'wave',
   'marker',
   'circle',
   'box',
@@ -67,6 +65,7 @@ function parseFlags(raw: string): Marks | null {
     else if (part === 'u') marks.underline = true;
     else if (part === 's') marks.strike = true;
     else if (part === 'c') marks.accent = true;
+    else if (part === 'd=wave') marks.draw = 'sweep';
     else if (part.startsWith('d=') && isDraw(part.slice(2))) marks.draw = part.slice(2) as DrawId;
     else if (part.startsWith('t=') && isTime(part.slice(2))) marks.time = part.slice(2) as DrawTime;
     else return null;
