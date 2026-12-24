@@ -40,6 +40,12 @@ describe('richText', () => {
     expect(applyMark(drawn, 0, 14, 'sweep')).toBe('all that apply');
   });
 
+  it('reads an old wave mark as a sweep', () => {
+    expect(serializeRuns(parseRuns('Choose [[d=wave:all that apply]] first.'))).toBe(
+      'Choose [[d=sweep:all that apply]] first.',
+    );
+  });
+
   it('stores a circle draw as its own design', () => {
     expect(applyMark('talk', 0, 4, 'circle')).toBe('[[d=circle:talk]]');
     expect(applyMark('[[d=circle:talk]]', 0, 4, 'box')).toBe('[[d=box:talk]]');

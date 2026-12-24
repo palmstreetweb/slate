@@ -1909,7 +1909,7 @@ Context: Owners want to bold, italicize, underline, color, strike, or draw an an
 
 Decision:
 
-1. **Marks live in the existing copy strings.** A phrase is wrapped as `[[b,i,d=sweep:all that apply]]`. Flags are `b` bold, `i` italic, `u` underline, `s` strike, `c` accent color, `d=` one of `sweep`, `center`, `double`, `wave`, `marker`, `circle`, `box`, `scribble`, `jagged`, and `t=` draw time `fast` (350ms), `medium` (700ms, default, omitted), or `slow` (1200ms). Unknown or broken marks stay literal. Old forms with no `[[` are unchanged.
+1. **Marks live in the existing copy strings.** A phrase is wrapped as `[[b,i,d=sweep:all that apply]]`. Flags are `b` bold, `i` italic, `u` underline, `s` strike, `c` accent color, `d=` one of `sweep`, `center`, `double`, `marker`, `circle`, `box`, `scribble`, `jagged`, and `t=` draw time `fast` (350ms), `medium` (700ms, default, omitted), or `slow` (1200ms). Unknown or broken marks stay literal. Old forms with no `[[` are unchanged.
 2. **The engine parses and renders.** `src/logic/richText.ts` is pure. `RichText` emits spans only for marked runs, so unmarked copy stays a text node. Colors come from theme tokens. Draw animations run only when motion is allowed.
 3. **Studio highlight toolbar.** On the live preview, the owner highlights copy and lets go. A toolbar appears below the selection, stays still while they style, and can be dragged. The inspector still edits the plain words; marks whose phrases remain are kept.
 4. **Owner-facing lists strip marks.** Outline titles, issue names, Responses headers, and review rows show the plain words.

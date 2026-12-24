@@ -316,14 +316,6 @@
   bottom: 1px;
 }
 
-.slate-style-preview--wave::before {
-  bottom: 1px;
-  height: 6px;
-  background: none;
-  border-bottom: 1.5px solid currentColor;
-  border-radius: 40%;
-}
-
 .slate-style-preview--marker::before {
   bottom: 0;
   height: 6px;

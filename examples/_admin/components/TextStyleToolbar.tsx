@@ -41,7 +41,6 @@ const DRAWS: Array<{ id: DrawId; label: string }> = [
   { id: 'sweep', label: 'Sweep' },
   { id: 'center', label: 'From center' },
   { id: 'double', label: 'Double line' },
-  { id: 'wave', label: 'Wave' },
   { id: 'marker', label: 'Marker' },
   { id: 'circle', label: 'Circle' },
   { id: 'box', label: 'Box' },
