@@ -65,7 +65,8 @@ type IdField<TId extends string> = { id: TId };
 type Visibility = {
   /**
    * A short description under the title, so the title itself can stay short
-   * (a scenario, an instruction). Plain text; line breaks are kept.
+   * (a scenario, an instruction). Line breaks are kept. Phrase marks such as
+   * `[[b:words]]` are optional (ADR-078).
    */
   description?: string;
   visibleIf?: Condition;

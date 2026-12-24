@@ -31,17 +31,20 @@ import { TYPE_LABEL } from '../questionTypeMeta.js';
 import { sampleEstimate } from '../estimatePreview.js';
 import { usePreviewFocusGuard } from './usePreviewFocusGuard.js';
 import { withoutRepeats } from '../uniqueOptions.js';
+import { TextStyleToolbar } from './TextStyleToolbar.js';
 
 import '@/styles/tokens.css';
 import '@/styles/toggle.css';
 import '@/styles/animations.css';
 import '@/styles/base.css';
 import '@/styles/questions.css';
+import '../textStyle.css';
 
 type Props = {
   formId: string;
   schema: Schema;
   selectedQuestion: Question;
+  onCopyChange?: (path: string, next: string) => void;
 };
 
 function defaultMode(themeMode: ThemeMode): ResolvedThemeMode {
@@ -55,7 +58,7 @@ function defaultMode(themeMode: ThemeMode): ResolvedThemeMode {
   return 'dark';
 }
 
-export function Canvas({ formId, schema, selectedQuestion }: Props) {
+export function Canvas({ formId, schema, selectedQuestion, onCopyChange }: Props) {
   const forced = schema.themeMode === 'light' || schema.themeMode === 'dark';
   // Sign-up slots preview with the spots people have taken so far (ADR-066).
   const [subsTick, setSubsTick] = useState(0);
@@ -219,8 +222,16 @@ export function Canvas({ formId, schema, selectedQuestion }: Props) {
             overflowX: 'hidden',
             overflowY: 'auto',
             overscrollBehavior: 'contain',
+            position: 'relative',
           }}
         >
+          {onCopyChange ? (
+            <TextStyleToolbar
+              hostRef={scrollerRef}
+              question={selectedQuestion}
+              onCopyChange={onCopyChange}
+            />
+          ) : null}
           <ThemeDecoration themeName={schema.theme} step={stepIndex} />
           <ProgressBar value={progressPct} />
           <TopBar

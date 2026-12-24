@@ -21,6 +21,7 @@ import { isHeicLike, isLikelyImageFile } from '@/utils/imageFileTypes.js';
 import { convertHeicToJpegFile } from '@/utils/heicToJpeg.js';
 import { shouldOptimizeImage } from '@/utils/prepareFileForUpload.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionTitle } from './QuestionTitle.js';
 import { QuestionDescription } from './QuestionDescription.js';
 
 export type { FileUploadHandler };
@@ -661,9 +662,7 @@ export function FileUploadField({
           </div>,
           portalHost,
         )}
-      <h1 id={labelId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={labelId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
       <div style={{ marginTop: 24 }}>
         <input

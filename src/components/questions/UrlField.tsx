@@ -10,6 +10,7 @@ import { focusAfter } from '@/utils/focus.js';
 import { isTypewriterKey } from '@/utils/typewriterKey.js';
 import { FieldError } from './ext/fieldMessage.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionTitle } from './QuestionTitle.js';
 import { QuestionDescription } from './QuestionDescription.js';
 
 type Props = {
@@ -63,9 +64,7 @@ export function UrlField({ question, answers, initialValue, onAnswer, onAdvance,
 
   return (
     <div>
-      <h1 id={labelId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={labelId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
       <div style={{ marginTop: 24 }}>
         <input

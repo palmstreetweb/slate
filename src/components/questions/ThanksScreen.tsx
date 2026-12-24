@@ -6,6 +6,8 @@ import type { Estimate, EstimateSettings } from '@/types/Estimate.js';
 import { useReducedMotion } from '@/hooks/useReducedMotion.js';
 import { formatEstimate } from '@/logic/estimate.js';
 import { estimateRevealComponent } from './lazyFields.js';
+import { RichText } from '../RichText.js';
+import { QuestionTitle } from './QuestionTitle.js';
 
 type SubmitStatus = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -106,8 +108,16 @@ export function ThanksScreen({
 
   return (
     <div className="slate-thanks">
-      <h1 className="slate-title">{failed ? 'Not sent yet.' : question.title}</h1>
-      {!failed && question.subtitle && <p className="slate-subtitle">{question.subtitle}</p>}
+      {failed ? (
+        <h1 className="slate-title">Not sent yet.</h1>
+      ) : (
+        <QuestionTitle text={question.title} />
+      )}
+      {!failed && question.subtitle && (
+        <p className="slate-subtitle" data-slate-copy="subtitle">
+          <RichText text={question.subtitle} />
+        </p>
+      )}
 
       {/* The estimate appears with the confirmation (ADR-064): the owner has it too. */}
       {status === 'success' && estimate ? (

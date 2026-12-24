@@ -18,6 +18,7 @@ import { lockBodyScroll } from '../lockBodyScroll.js';
 import type { FormSound, QuestionType, Schema, ThemeMode, ThemeName } from '@/index.js';
 import { FORM_SOUND_OPTIONS, resolveFormSound } from '@/utils/formSounds.js';
 import { safeLogoSrc } from '@/utils/brandLogo.js';
+import { plainText } from '@/logic/richText.js';
 import { ADDABLE_TYPES } from '../questionTypeMeta.js';
 import { FORM_NAME_MAX } from '../formName.js';
 import { TypeIcon } from './TypeIcon.js';
@@ -136,7 +137,7 @@ export function Outline({
     ghostQuestion !== undefined ? schema.questions.findIndex((q) => q.id === draggingId) : -1;
   const ghostTitle =
     ghostQuestion && typeof ghostQuestion.title === 'string'
-      ? ghostQuestion.title
+      ? plainText(ghostQuestion.title)
       : '(dynamic title)';
 
   const showDragChrome = dragActive || isSettling;
@@ -378,7 +379,8 @@ export function Outline({
               {schema.questions.map((q, i) => {
                 const isSelected = selectedId === q.id;
                 const pinned = q.type === 'welcome' || q.type === 'thanks';
-                const titleText = typeof q.title === 'string' ? q.title : '(dynamic title)';
+                const titleText =
+                  typeof q.title === 'string' ? plainText(q.title) : '(dynamic title)';
                 const canDrag = !pinned && !selectMode;
                 const isLifted = draggingId === q.id && (dragActive || isSettling);
 

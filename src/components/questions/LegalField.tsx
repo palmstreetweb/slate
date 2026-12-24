@@ -8,6 +8,9 @@ import { useChoiceCommit } from '@/hooks/useChoiceCommit.js';
 import { ChoiceBadge } from './ChoiceBadge.js';
 import { TapActions } from './ext/TapActions.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionTitle } from './QuestionTitle.js';
+import { RichText } from '../RichText.js';
+import { CopyLabel } from '../CopyLabel.js';
 
 type Props = {
   question: LegalQuestion;
@@ -30,14 +33,13 @@ export function LegalField({ question, answers, selected, onSelect, onAdvance }:
 
   return (
     <div>
-      <h1 id={labelId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={labelId} text={resolveTitle(question.title, answers)} />
       {question.body && (
         <p
           className={`slate-subtitle slate-legal-body slate-legal-body--${question.bodySize ?? 'md'}`}
+          data-slate-copy="body"
         >
-          {question.body}
+          <RichText text={question.body} />
         </p>
       )}
 
@@ -64,7 +66,7 @@ export function LegalField({ question, answers, selected, onSelect, onAdvance }:
               className={`slate-choice${isSelected ? ' slate-choice--selected' : ''}${isCommitted ? ' slate-choice--committed' : ''}`}
             >
               <ChoiceBadge letter={c.badge} committed={isCommitted} />
-              <span>{c.label}</span>
+              <CopyLabel text={c.label} copy={`choice:${c.value}`} />
             </button>
           );
         })}

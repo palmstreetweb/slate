@@ -28,6 +28,7 @@ import { focusAfter } from '@/utils/focus.js';
 import { shakeInvalid } from '@/utils/motion.js';
 import type { ExtFieldProps } from '../lazyFields.js';
 import { resolveTitle } from '../_resolveTitle.js';
+import { QuestionTitle } from '../QuestionTitle.js';
 import { Face, Star } from './scaleArt.js';
 import { nearestStep, scaleRange, scaleValues } from './scaleCells.js';
 import { FieldError } from './fieldMessage.js';
@@ -124,9 +125,7 @@ function ScaleIcons({
 
   return (
     <div>
-      <h1 id={labelId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={labelId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
       <div className="slate-scale slate-scale--icons">
         <div
@@ -305,9 +304,7 @@ function ScaleSlider({
 
   return (
     <div>
-      <h1 id={labelId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={labelId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
       <div className="slate-scale slate-slider" data-untouched={touched ? undefined : ''}>
         <div className="slate-slider-readout" aria-hidden="true">

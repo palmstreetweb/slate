@@ -53,6 +53,10 @@ import { motionReduced, shakeInvalid } from '@/utils/motion.js';
 import { ChoiceBadge } from '../ChoiceBadge.js';
 import type { ExtFieldProps } from '../lazyFields.js';
 import { resolveTitle } from '../_resolveTitle.js';
+import { QuestionTitle } from '../QuestionTitle.js';
+import { CopyLabel } from '../../CopyLabel.js';
+import { RichText } from '../../RichText.js';
+import { plainText } from '@/logic/richText.js';
 import { sayAgain } from './fieldMessage.js';
 import '@/styles/extensions.css';
 import '@/styles/extensions-d.css';
@@ -301,11 +305,13 @@ export default function SignupSlotsField({
 
   return (
     <div>
-      <h1 id={titleId} className="slate-title">
-        {title}
-      </h1>
+      <QuestionTitle id={titleId} text={title} />
       <QuestionDescription text={question.description} />
-      {question.body ? <p className="slate-subtitle slate-slots-body">{question.body}</p> : null}
+      {question.body ? (
+        <p className="slate-subtitle slate-slots-body" data-slate-copy="body">
+          <RichText text={question.body} />
+        </p>
+      ) : null}
       <p className="slate-slots-hint" role={allFull ? 'status' : undefined}>
         {hint}
         {waitlist ? ' · full ones have a waitlist' : ''}
@@ -333,7 +339,7 @@ export default function SignupSlotsField({
               index += 1;
               const i = index;
               const st = stateOf(s);
-              const name = slotName(s);
+              const name = plainText(slotName(s));
               const time = slotTimeText(s);
               const secondary = s.label?.trim() ? time : '';
               const isCommitted = single && committed === s.value && (st.taken || st.waiting);
@@ -410,11 +416,17 @@ export default function SignupSlotsField({
                       </span>
                     )}
                     <span className="slate-slot-main" aria-hidden="true">
-                      <span className="slate-slot-name">{name}</span>
+                      <span className="slate-slot-name">
+                        {s.label?.trim() ? (
+                          <CopyLabel text={s.label} copy={`slot:${s.value}`} />
+                        ) : (
+                          name
+                        )}
+                      </span>
                       {secondary ? <span className="slate-slot-when">{secondary}</span> : null}
                       {s.description ? (
-                        <span id={descId} className="slate-slot-desc">
-                          {s.description}
+                        <span id={descId} className="slate-slot-desc" data-slate-copy={`slotDesc:${s.value}`}>
+                          <RichText text={s.description} />
                         </span>
                       ) : null}
                     </span>

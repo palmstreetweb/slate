@@ -15,6 +15,7 @@
 import type { LooseAnswers } from '@/types/Answers.js';
 import type { Question } from '@/types/Question.js';
 import { formatDateAnswer, formatTime12 } from './dateValue.js';
+import { plainText } from './richText.js';
 import { formatAddress } from './address.js';
 import { signaturePathOf, signatureTypedOf } from './signature.js';
 import { formatPins } from './pins.js';
@@ -58,7 +59,7 @@ export function formatAnswerFor(q: Question | undefined, v: unknown): string {
       return items
         .map((item) =>
           typeof item === 'string'
-            ? (q.options.find((o) => o.value === item)?.label ?? item)
+            ? plainText(q.options.find((o) => o.value === item)?.label ?? item)
             : formatAnswer(item),
         )
         .filter((t) => t !== '')
@@ -133,7 +134,9 @@ export function formatAnswerFor(q: Question | undefined, v: unknown): string {
       const name = (x: string) => {
         const s = q.slots.find((o) => o.value === x);
         return (
-          s?.label?.trim() || formatDateAnswer([s?.date, s?.start].filter(Boolean).join('T')) || x
+          plainText(s?.label ?? '').trim() ||
+          formatDateAnswer([s?.date, s?.start].filter(Boolean).join('T')) ||
+          x
         );
       };
       return [...slots.map(name), ...wait.map((x) => `${name(x)} (waitlist)`)].join(', ');

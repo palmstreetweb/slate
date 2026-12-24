@@ -93,7 +93,9 @@
     select,
     [contenteditable='true'],
     .slate-selectable,
-    .slate-selectable *
+    .slate-selectable *,
+    [data-slate-preview] [data-slate-copy],
+    [data-slate-preview] [data-slate-copy] *
   ) {
   -webkit-user-select: text;
   user-select: text;
@@ -103,7 +105,7 @@
   :is(.slate-app, .slate-popover, .slate-select-menu)
   *:not(input):not(textarea):not(select):not([contenteditable='true']):not(.slate-selectable):not(
     .slate-selectable *
-  )::selection {
+  ):not([data-slate-copy]):not([data-slate-copy] *)::selection {
   background: transparent;
 }
 
@@ -119,6 +121,21 @@
     .slate-selectable *
   )::selection {
   background: rgb(var(--slate-accent-rgb) / 0.35);
+  color: inherit;
+}
+
+/* Live preview copy is selectable so the owner can highlight a phrase.
+   The form's own accent paints the highlight, not the studio chrome. */
+[data-slate-forms][data-theme-name='slate']
+  .slate-app
+  [data-slate-preview]
+  [data-slate-copy]::selection,
+[data-slate-forms][data-theme-name='slate']
+  .slate-app
+  [data-slate-preview]
+  [data-slate-copy]
+  *::selection {
+  background: rgb(var(--slate-accent-rgb) / 0.45);
   color: inherit;
 }
 

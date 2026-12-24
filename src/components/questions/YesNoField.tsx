@@ -7,6 +7,8 @@ import { useChoiceCommit } from '@/hooks/useChoiceCommit.js';
 import { useRegisterFormConfirm } from '@/hooks/useRegisterFormConfirm.js';
 import { ChoiceBadge } from './ChoiceBadge.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionTitle } from './QuestionTitle.js';
+import { CopyLabel } from '../CopyLabel.js';
 import { QuestionDescription } from './QuestionDescription.js';
 
 type Props = {
@@ -33,9 +35,7 @@ export function YesNoField({ question, answers, selected, onSelect, onSkip }: Pr
 
   return (
     <div>
-      <h1 id={labelId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={labelId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
 
       <div
@@ -59,7 +59,7 @@ export function YesNoField({ question, answers, selected, onSelect, onSkip }: Pr
               className={`slate-choice${isSelected ? ' slate-choice--selected' : ''}${isCommitted ? ' slate-choice--committed' : ''}`}
             >
               <ChoiceBadge letter={c.badge} committed={isCommitted} />
-              <span>{c.label}</span>
+              <CopyLabel text={c.label} copy={`choice:${c.value}`} />
             </button>
           );
         })}

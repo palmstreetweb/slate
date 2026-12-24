@@ -44,6 +44,8 @@ import { motionReduced, shakeInvalid } from '@/utils/motion.js';
 import { isTypewriterKey } from '@/utils/typewriterKey.js';
 import type { ExtFieldProps } from '../lazyFields.js';
 import { resolveTitle } from '../_resolveTitle.js';
+import { QuestionTitle } from '../QuestionTitle.js';
+import { RichText } from '../../RichText.js';
 import { FieldError } from './fieldMessage.js';
 import '@/styles/extensions.css';
 import { QuestionDescription } from '../QuestionDescription.js';
@@ -304,11 +306,13 @@ export default function SignatureField({
 
   return (
     <div>
-      <h1 id={titleId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={titleId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
-      {question.body ? <p className="slate-subtitle slate-sig-body">{question.body}</p> : null}
+      {question.body ? (
+        <p className="slate-subtitle slate-sig-body" data-slate-copy="body">
+          <RichText text={question.body} />
+        </p>
+      ) : null}
 
       {mode === 'draw' ? (
         <div

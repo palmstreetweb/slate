@@ -1900,3 +1900,16 @@ Decision:
    - `Dashboard` shows a subtle **Shared** badge on forms owned by someone else and hides Move to trash on shared forms.
    - Collaborators save via `.update().eq('id', form.id)` instead of `.upsert()` so edits never enter the `INSERT` path.
 5. **Deploy & rollback.** Deploy order: apply `025_form_collaborators.sql` → `neonctl data-api refresh-schema` → merge/deploy SPA. If the SPA deploys before 025, `collaboratorsRemote.ts` detects missing RPCs and hides the Collaborators section cleanly without errors. Rollback block in `025_form_collaborators.sql` restores 008's policies and 010's `forms_enforce_owner()`.
+
+## ADR-078 — Phrase styling in form copy
+
+Date: 2026-12-23. Status: proposed.
+
+Context: Owners want to bold, italicize, underline, color, strike, or draw an animated underline under a phrase such as “all that apply”, on titles, descriptions, and other visible copy. The brief is silent. Marks have to survive publish, piping, and inspector edits, and unmarked forms must keep rendering as plain text. The engine budget stays under 50 kB gzip.
+
+Decision:
+
+1. **Marks live in the existing copy strings.** A phrase is wrapped as `[[b,i,d=sweep:all that apply]]`. Flags are `b` bold, `i` italic, `u` underline, `s` strike, `c` accent color, `d=` one of `sweep`, `center`, `double`, `wave`, `marker`, `circle`, `box`, `scribble`, `jagged`, and `t=` draw time `fast` (350ms), `medium` (700ms, default, omitted), or `slow` (1200ms). Unknown or broken marks stay literal. Old forms with no `[[` are unchanged.
+2. **The engine parses and renders.** `src/logic/richText.ts` is pure. `RichText` emits spans only for marked runs, so unmarked copy stays a text node. Colors come from theme tokens. Draw animations run only when motion is allowed.
+3. **Studio highlight toolbar.** On the live preview, the owner highlights copy and lets go. A toolbar appears below the selection, stays still while they style, and can be dragged. The inspector still edits the plain words; marks whose phrases remain are kept.
+4. **Owner-facing lists strip marks.** Outline titles, issue names, Responses headers, and review rows show the plain words.

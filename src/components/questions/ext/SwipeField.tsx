@@ -31,6 +31,10 @@ import { focusAfter } from '@/utils/focus.js';
 import { motionReduced, shakeInvalid } from '@/utils/motion.js';
 import type { ExtFieldProps } from '../lazyFields.js';
 import { resolveTitle } from '../_resolveTitle.js';
+import { QuestionTitle } from '../QuestionTitle.js';
+import { CopyLabel } from '../../CopyLabel.js';
+import { RichText } from '../../RichText.js';
+import { plainText } from '@/logic/richText.js';
 import { FieldError, sayAgain } from './fieldMessage.js';
 import '@/styles/extensions.css';
 import '@/styles/extensions-c.css';
@@ -412,9 +416,7 @@ function PictureSwipe({
   const current = options[index];
   return (
     <div>
-      <h1 id={titleId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={titleId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
       {rule ? <p className="slate-pick-hint">{rule}</p> : null}
 
@@ -449,14 +451,18 @@ function PictureSwipe({
                       <img
                         className="slate-swipe-img"
                         src={opt.src || undefined}
-                        alt={top ? (opt.alt ?? opt.label) : ''}
+                        alt={top ? (opt.alt ?? plainText(opt.label)) : ''}
                         draggable={false}
                         referrerPolicy="no-referrer"
                       />
                       <span className="slate-swipe-caption">
-                        <span className="slate-swipe-label">{opt.label}</span>
+                        <span className="slate-swipe-label">
+                          <CopyLabel text={opt.label} copy={`option:${opt.value}`} />
+                        </span>
                         {opt.description ? (
-                          <span className="slate-swipe-desc">{opt.description}</span>
+                          <span className="slate-swipe-desc" data-slate-copy={`optionDesc:${opt.value}`}>
+                            <RichText text={opt.description} />
+                          </span>
                         ) : null}
                       </span>
                       {top ? <Stamps like="LIKE" nope="NOPE" /> : null}
@@ -524,7 +530,7 @@ function PictureSwipe({
                     type="button"
                     className="slate-swipe-unlike"
                     onClick={() => unlike(o.value)}
-                    aria-label={`Remove ${o.label} from your likes`}
+                    aria-label={`Remove ${plainText(o.label)} from your likes`}
                   >
                     <img
                       src={o.src || undefined}
@@ -532,7 +538,7 @@ function PictureSwipe({
                       referrerPolicy="no-referrer"
                       draggable={false}
                     />
-                    <span>{o.label}</span>
+                    <CopyLabel text={o.label} copy={`option:${o.value}`} />
                   </button>
                 </li>
               ))}
@@ -631,9 +637,7 @@ function YesNoSwipe({
           className="slate-swipe-card slate-swipe-card--top slate-swipe-card--text"
           {...handlers}
         >
-          <h1 id={titleId} className="slate-title slate-swipe-question">
-            {resolveTitle(question.title, answers)}
-          </h1>
+          <QuestionTitle id={titleId} className="slate-title slate-swipe-question" text={resolveTitle(question.title, answers)} />
           <span className="slate-swipe-sides" aria-hidden="true">
             <span>← {no}</span>
             <span>{yes} →</span>

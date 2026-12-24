@@ -36,6 +36,7 @@ import type { LooseAnswers } from '@/types/Answers.js';
 import type { Question } from '@/types/Question.js';
 import type { FileUploadHandler } from '@/utils/createFileUploadHandler.js';
 import type { FileUploadMeta } from '@/utils/fileUploadRef.js';
+import { QuestionTitle } from './QuestionTitle.js';
 
 /** The one prop contract every on-demand field implements. */
 export type ExtFieldProps<Q extends Question = Question> = {
@@ -269,7 +270,7 @@ class ExtFieldBoundary extends Component<BoundaryProps, { failed: boolean }> {
     if (!this.state.failed) return this.props.children;
     return (
       <div>
-        <h1 className="slate-title">{this.props.title}</h1>
+        <QuestionTitle text={this.props.title} />
         <p className="slate-err" role="alert">
           {`This question didn’t load. Check your connection and try again${this.props.reload ? '' : ', or reload the page'}.`}
         </p>
@@ -287,7 +288,7 @@ class ExtFieldBoundary extends Component<BoundaryProps, { failed: boolean }> {
 function Loading({ title }: { title: string }) {
   return (
     <div aria-busy="true">
-      <h1 className="slate-title">{title}</h1>
+      <QuestionTitle text={title} />
       <div className="slate-ext-loading" aria-hidden="true" />
     </div>
   );

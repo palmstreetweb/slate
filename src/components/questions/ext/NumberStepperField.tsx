@@ -27,6 +27,7 @@ import { motionReduced, shakeInvalid } from '@/utils/motion.js';
 import { isTypewriterKey } from '@/utils/typewriterKey.js';
 import type { ExtFieldProps } from '../lazyFields.js';
 import { resolveTitle } from '../_resolveTitle.js';
+import { QuestionTitle } from '../QuestionTitle.js';
 import { FieldError } from './fieldMessage.js';
 import '@/styles/extensions.css';
 import { QuestionDescription } from '../QuestionDescription.js';
@@ -250,9 +251,7 @@ export default function NumberStepperField({
 
   return (
     <div>
-      <h1 id={labelId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={labelId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
       <div className="slate-stepper" role="group" aria-labelledby={labelId}>
         <button

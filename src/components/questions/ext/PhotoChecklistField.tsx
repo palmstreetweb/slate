@@ -30,6 +30,10 @@ import { focusAfter } from '@/utils/focus.js';
 import { shakeInvalid } from '@/utils/motion.js';
 import type { ExtFieldProps } from '../lazyFields.js';
 import { resolveTitle } from '../_resolveTitle.js';
+import { QuestionTitle } from '../QuestionTitle.js';
+import { CopyLabel } from '../../CopyLabel.js';
+import { RichText } from '../../RichText.js';
+import { plainText } from '@/logic/richText.js';
 import '@/styles/extensions.css';
 import '@/styles/extensions-c.css';
 import { QuestionDescription } from '../QuestionDescription.js';
@@ -260,9 +264,7 @@ export default function PhotoChecklistField({
 
   return (
     <div>
-      <h1 id={titleId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={titleId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
 
       <div className={`slate-shots${complete ? ' slate-shots--complete' : ''}`}>
@@ -309,9 +311,13 @@ export default function PhotoChecklistField({
                   ) : null}
                 </span>
                 <span className="slate-shot-text">
-                  <span className="slate-shot-label">{it.label}</span>
+                  <span className="slate-shot-label">
+                    <CopyLabel text={it.label} copy={`option:${it.value}`} />
+                  </span>
                   {it.description ? (
-                    <span className="slate-shot-desc">{it.description}</span>
+                    <span className="slate-shot-desc" data-slate-copy={`optionDesc:${it.value}`}>
+                      <RichText text={it.description} />
+                    </span>
                   ) : null}
                   {state === 'error' || shot?.note ? (
                     <span className="slate-shot-err" role="alert">
@@ -327,7 +333,7 @@ export default function PhotoChecklistField({
                     type="button"
                     className="slate-shot-btn"
                     disabled={state === 'uploading'}
-                    aria-label={`${state === 'done' ? 'Retake' : 'Take'} photo: ${it.label}`}
+                    aria-label={`${state === 'done' ? 'Retake' : 'Take'} photo: ${plainText(it.label)}`}
                     onClick={() => pick(it.value, true)}
                   >
                     <CameraIcon />
@@ -339,7 +345,7 @@ export default function PhotoChecklistField({
                     type="button"
                     className="slate-shot-lib"
                     disabled={state === 'uploading'}
-                    aria-label={`Choose a photo for ${it.label}`}
+                    aria-label={`Choose a photo for ${plainText(it.label)}`}
                     onClick={() => pick(it.value, false)}
                   >
                     <LibraryIcon />
@@ -348,7 +354,7 @@ export default function PhotoChecklistField({
                     <button
                       type="button"
                       className="slate-shot-remove"
-                      aria-label={`Remove photo: ${it.label}`}
+                      aria-label={`Remove photo: ${plainText(it.label)}`}
                       onClick={() => remove(it.value)}
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

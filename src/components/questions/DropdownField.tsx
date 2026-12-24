@@ -27,6 +27,10 @@ import { focusAfter } from '@/utils/focus.js';
 import { useAutoAdvanceTimer } from '@/hooks/useAutoAdvanceTimer.js';
 import { OTHER_MAX, allowsOther, otherLabelOf, resolveOtherText } from '@/logic/other.js';
 import { resolveTitle } from './_resolveTitle.js';
+import { QuestionTitle } from './QuestionTitle.js';
+import { CopyLabel } from '../CopyLabel.js';
+import { RichText } from '../RichText.js';
+import { plainText } from '@/logic/richText.js';
 import { QuestionDescription } from './QuestionDescription.js';
 
 /** Listbox row id for the Other entry (never an option value: options are keyed by value). */
@@ -114,7 +118,7 @@ export function DropdownField({
     }
     const opt = question.options.find((o) => o.value === value);
     if (!opt) return;
-    setQuery(opt.label);
+    setQuery(plainText(opt.label));
     setOpen(false);
     setError(null);
     onSelect(value);
@@ -175,9 +179,7 @@ export function DropdownField({
 
   return (
     <div>
-      <h1 id={labelId} className="slate-title">
-        {resolveTitle(question.title, answers)}
-      </h1>
+      <QuestionTitle id={labelId} text={resolveTitle(question.title, answers)} />
       <QuestionDescription text={question.description} />
       <div style={{ marginTop: 24, position: 'relative' }}>
         <input
@@ -242,9 +244,11 @@ export function DropdownField({
                     }}
                     onClick={() => choose(opt.value)}
                   >
-                    {opt.label}
+                    <CopyLabel text={opt.label} copy={`option:${opt.value}`} />
                     {opt.description && (
-                      <span className="slate-choice-desc">{opt.description}</span>
+                      <span className="slate-choice-desc" data-slate-copy={`optionDesc:${opt.value}`}>
+                        <RichText text={opt.description} />
+                      </span>
                     )}
                   </button>
                 </li>

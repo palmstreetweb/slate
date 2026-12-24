@@ -14,6 +14,7 @@ import type { Question } from '@/types/Question.js';
 import { formatAvailability } from './availability.js';
 import { signupPicks } from './signupAnswer.js';
 import { slotName } from './signupView.js';
+import { plainText } from './richText.js';
 
 type Labelled = ReadonlyArray<{ value: string; label: string }>;
 
@@ -26,8 +27,8 @@ export function matrixText(rows: Labelled, columns: Labelled, v: unknown): strin
       const picked = ([] as unknown[])
         .concat(cells[row.value])
         .filter((c): c is string => typeof c === 'string' && c !== '')
-        .map((c) => columns.find((o) => o.value === c)?.label ?? c);
-      return picked.length ? `${row.label}: ${picked.join(', ')}` : '';
+        .map((c) => plainText(columns.find((o) => o.value === c)?.label ?? c));
+      return picked.length ? `${plainText(row.label)}: ${picked.join(', ')}` : '';
     })
     .filter(Boolean)
     .join(' · ');

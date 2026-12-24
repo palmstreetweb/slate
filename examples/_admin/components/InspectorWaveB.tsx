@@ -20,6 +20,7 @@ import type {
 import { contactMode } from '@/logic/contact.js';
 import { parseServiceAreaText, serviceAreaPrefixes, SERVICE_AREA_MAX } from '@/logic/address.js';
 import { PRICE_MAX, estimateCurrency, hasPricing } from '@/logic/estimate.js';
+import { plainText, reattachMarks } from '@/logic/richText.js';
 import { isPhoneCountry, phoneCountryOptions } from '../phoneCountries.js';
 import { SlateNumberInput } from './SlateNumberInput.js';
 import { SlateSelect } from './SlateSelect.js';
@@ -210,23 +211,29 @@ export function CardDetails({
         value={option.badge ?? ''}
         placeholder="Badge, e.g. Most popular (optional)"
         maxLength={24}
-        aria-label={`Badge for ${option.label}`}
+        aria-label={`Badge for ${plainText(option.label)}`}
         onChange={(e) => onChange({ badge: e.target.value || undefined })}
       />
       <input
         className="slate-input slate-option-sub"
-        value={option.description ?? ''}
+        value={plainText(option.description ?? '')}
         placeholder="One-line description (optional)"
         maxLength={140}
-        aria-label={`Description for ${option.label}`}
-        onChange={(e) => onChange({ description: e.target.value || undefined })}
+        aria-label={`Description for ${plainText(option.label)}`}
+        onChange={(e) =>
+          onChange({
+            description: e.target.value
+              ? reattachMarks(option.description ?? '', e.target.value)
+              : undefined,
+          })
+        }
       />
       <textarea
         className="slate-textarea slate-option-sub"
         value={features}
         rows={3}
         placeholder={'Features, one per line\nFull tear-off\n10-year warranty'}
-        aria-label={`Features for ${option.label}`}
+        aria-label={`Features for ${plainText(option.label)}`}
         onChange={(e) => {
           setFeatures(e.target.value);
           const list = e.target.value
@@ -454,8 +461,12 @@ export function SignatureSettings({
         <textarea
           className="slate-textarea"
           rows={3}
-          value={question.body ?? ''}
-          onChange={(e) => onChange({ body: e.target.value || undefined } as Partial<Question>)}
+          value={plainText(question.body ?? '')}
+          onChange={(e) =>
+            onChange({
+              body: e.target.value ? reattachMarks(question.body ?? '', e.target.value) : undefined,
+            } as Partial<Question>)
+          }
         />
       </Field>
       <Checkbox
