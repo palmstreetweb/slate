@@ -1061,10 +1061,11 @@ body > [data-slate-forms][data-theme-name='slate']:not(.slate-loading) {
   min-height: 100%;
 }
 
-.slate-preview .slate-stage {
+.slate-preview .slate-stage,
+.slate-canvas-frame .slate-stage {
   min-height: 100%;
   align-items: flex-start;
-  padding-top: clamp(48px, 14vh, 140px);
+  padding-top: clamp(72px, 16vh, 160px);
 }
 
 /* PSW theme toggle: bottom-left in studio preview frames (top-right
