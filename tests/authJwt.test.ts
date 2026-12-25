@@ -48,7 +48,7 @@ function tokenWithKid(kid: string, claims: Record<string, unknown>, key: KeyObje
 
 type Verify = (token: string) => Promise<{ sub: string } | null>;
 
-// Same checks, two runtimes: the Vercel verifier and the storage-sign Function copy.
+// Same checks, three runtimes: the Vercel verifier and the Function copies.
 const VERIFIERS: Array<[string, () => void, () => Promise<Verify>]> = [
   [
     'api/authJwt (Vercel)',
@@ -59,6 +59,11 @@ const VERIFIERS: Array<[string, () => void, () => Promise<Verify>]> = [
     'storage-sign/authJwt (Function)',
     () => vi.stubEnv('DATABASE_URL', DATABASE_URL),
     async () => (await import('../neon/functions/storage-sign/authJwt.js')).verifyUserJwt,
+  ],
+  [
+    'invite-send/authJwt (Function)',
+    () => vi.stubEnv('DATABASE_URL', DATABASE_URL),
+    async () => (await import('../neon/functions/invite-send/authJwt.js')).verifyUserJwt,
   ],
 ];
 

@@ -199,6 +199,8 @@ async function sendOne(config: Config, row: DueRow, upto: Date): Promise<boolean
       body: JSON.stringify({
         from: config.from,
         to: [row.owner_email],
+        reply_to:
+          process.env.NOTIFY_EMAIL_REPLY_TO?.trim() || 'Palm Street Web <hello@palmstreetweb.com>',
         subject: email.subject,
         html: email.html,
         text: email.text,

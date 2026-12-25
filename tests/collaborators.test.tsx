@@ -26,6 +26,7 @@ vi.mock('../examples/_admin/neon/client.js', () => ({
   getNeon: () => ({
     rpc: rpcMock,
   }),
+  getInviteSendUrl: () => null,
 }));
 
 vi.mock('../examples/_admin/neon/ensureAuth.js', () => ({

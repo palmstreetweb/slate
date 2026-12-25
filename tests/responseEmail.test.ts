@@ -53,6 +53,8 @@ describe('the email', () => {
       'Turn off emails for this form: https://notify.example/unsubscribe?t=abc',
     );
     expect(e.html).toContain('See responses');
+    expect(e.html).toContain('mso-hide:all');
+    expect(e.html).not.toContain('opacity:0;color:#15181D');
   });
 
   it('one response is “it”, more are “them”, in the body and the preview line', () => {
@@ -239,6 +241,7 @@ describe('notifysend', () => {
     expect(body.to).toEqual(['owner@example.com']);
     expect(body.subject).toBe('2 new responses on “Roof estimate”');
     expect(body.headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
+    expect(body.reply_to).toBe('Palm Street Web <hello@palmstreetweb.com>');
     expect(body.headers['List-Unsubscribe']).toMatch(
       /^<https:\/\/notify\.example\/unsubscribe\?t=f_aaaaaaaaaaaa\./,
     );

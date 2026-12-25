@@ -1913,3 +1913,21 @@ Decision:
 2. **The engine parses and renders.** `src/logic/richText.ts` is pure. `RichText` emits spans only for marked runs, so unmarked copy stays a text node. Colors come from theme tokens. Draw animations run only when motion is allowed.
 3. **Studio highlight toolbar.** On the live preview, the owner highlights copy and lets go. A toolbar appears below the selection, stays still while they style, and can be dragged. The inspector still edits the plain words; marks whose phrases remain are kept.
 4. **Owner-facing lists strip marks.** Outline titles, issue names, Responses headers, and review rows show the plain words.
+
+## ADR-079 — Collaborator invite emails, and mail that can land in the inbox
+
+Date: 2026-12-25. Status: proposed.
+
+Context: ADR-077 let an owner add a collaborator by email, but Slate never mailed that person. A one-off invite that did go out on 2026-12-25 landed in Gmail Spam even though SPF, DKIM, and DMARC all passed. Sign-in mail from the same From address the week before landed in Inbox. The invite asked the reader to sign in or create an account and linked to `slateforms.vercel.app`, a host that does not match `palmstreetweb.com`. Every Slate template also hid the preheader in body-coloured text and sent with no Reply-To.
+
+Decision:
+
+1. **`invitesend` mails the collaborator after a successful add.** The studio still calls `add_form_collaborator`. Then, if `VITE_INVITE_URL` is set, it POSTs `{ formId, email }` with the owner's JWT. The Function verifies the JWT, confirms the caller owns the live form and that the address is on `form_collaborators`, rate-limits with `consume_submit_rates` (all or nothing; a rate-table error is 503), and sends one Resend message. Adding an address that is already on the form does not send again. A failed send leaves the collaborator row in place.
+2. **Copy does not ask the reader to create an account.** Subject and body say who invited them and which form. The button is "Open the form". Footer: ignore it if they were not expecting it.
+3. **Every Resend send carries Reply-To** (`Palm Street Web <hello@palmstreetweb.com>`, overridable). Invite mail also sets `Idempotency-Key` and `X-Entity-Ref-ID`.
+4. **Preheaders stay hidden without body-coloured text.** The clip is `display:none` plus the usual 1px / mso-hide rules.
+5. **Links use `STUDIO_URL`.** Default remains `https://slateforms.vercel.app` until a custom domain is attached. After that, set `STUDIO_URL` on `invitesend` and `notifysend` to the same https origin as the From domain.
+
+Consequences: Deploy `invitesend` with `RESEND_API_KEY` and `NEON_AUTH_URL`, put its URL in Vercel as `VITE_INVITE_URL`, redeploy `authemail` and `notifysend` for Reply-To and preheader, then ship the SPA. Inbox placement also needs a custom domain on Vercel that matches `palmstreetweb.com`; code cannot fix a `*.vercel.app` link by itself.
+
+Revisit when: Slate has a custom domain, or invite mail needs a resend button.

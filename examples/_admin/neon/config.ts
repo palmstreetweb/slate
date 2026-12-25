@@ -62,3 +62,9 @@ export function getStorageSignUrl(): string {
 export function hasStorageSignUrl(): boolean {
   return Boolean(import.meta.env.VITE_STORAGE_SIGN_URL?.trim());
 }
+
+/** Collaborator invite Neon Function URL. Absent until invitesend is deployed. */
+export function getInviteSendUrl(): string | null {
+  const fromEnv = import.meta.env.VITE_INVITE_URL?.trim();
+  return fromEnv ? fromEnv.replace(/\/$/, '') : null;
+}

@@ -71,7 +71,7 @@ export function buildSignInEmail(
   <title>${AUTH_EMAIL_SUBJECT}</title>
 </head>
 <body style="margin:0;padding:0;background:${BG};">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${BG};">${escapeHtml(preheader)}</div>
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">${escapeHtml(preheader)}</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${BG}" style="background:${BG};">
     <tr>
       <td align="center" style="padding:40px 16px 48px;">

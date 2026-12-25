@@ -6,5 +6,6 @@ export {
   getSubmitUrl,
   getStorageSignUrl,
   hasStorageSignUrl,
+  getInviteSendUrl,
   type NeonClient,
 } from './env.js';

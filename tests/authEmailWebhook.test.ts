@@ -161,9 +161,10 @@ describe('authemail webhook', () => {
     ]);
     expect([a.status, b.status]).toEqual([200, 200]);
     expect(resend).toHaveBeenCalledTimes(1);
-    const mail = resend.mock.calls[0]![0] as { to: string[]; html: string };
+    const mail = resend.mock.calls[0]![0] as { to: string[]; html: string; reply_to?: string };
     expect(mail.to).toEqual(['nora@example.com']);
     expect(mail.html).toContain('482913');
+    expect(mail.reply_to).toBe('Palm Street Web <hello@palmstreetweb.com>');
   });
 
   it('deletes the pending row once the mail is out, so no live-looking code waits for the next sweep (audit 2026-10)', async () => {
