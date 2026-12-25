@@ -22,7 +22,8 @@
 
 .slate-style-float {
   position: absolute;
-  z-index: 8;
+  z-index: 12;
+  max-width: calc(100% - 16px);
   font-family: Inter, system-ui, sans-serif;
 }
 
@@ -153,6 +154,7 @@
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
 .slate-style-glyph--draw i {
@@ -170,7 +172,8 @@
   box-shadow: 0 0 0 1px rgb(242 239 232 / 0.28);
 }
 
-.slate-style-glyph--clear svg {
+.slate-style-glyph--clear svg,
+.slate-style-glyph--link svg {
   display: block;
   width: 16px;
   height: 16px;
@@ -178,6 +181,10 @@
   stroke: currentColor;
   stroke-width: 1.6;
   stroke-linecap: round;
+}
+
+.slate-style-glyph--link svg {
+  stroke-linejoin: round;
 }
 
 .slate-style-grip {
@@ -248,6 +255,73 @@
 
 .slate-style-menu button:active {
   transform: scale(0.94);
+}
+
+.slate-style-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 6px;
+  width: min(320px, 100%);
+  max-width: 100%;
+  border-radius: 10px;
+  background: rgb(36 34 30 / 0.96);
+  border: 1px solid rgb(242 239 232 / 0.1);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.22);
+  transform-origin: 50% 0;
+}
+
+.slate-style-link input {
+  flex: 1 1 140px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgb(242 239 232 / 0.16);
+  border-radius: 7px;
+  background: rgb(242 239 232 / 0.08);
+  color: #f2efe8;
+  font: inherit;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 13px;
+}
+
+.slate-style-link input::placeholder {
+  color: rgb(242 239 232 / 0.42);
+}
+
+.slate-style-link input:focus {
+  outline: none;
+  border-color: rgb(242 239 232 / 0.38);
+}
+
+.slate-style-link button {
+  appearance: none;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: rgb(242 239 232 / 0.12);
+  color: #f2efe8;
+  font: inherit;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.slate-style-link button:hover {
+  background: rgb(242 239 232 / 0.18);
+}
+
+.slate-style-link-err {
+  flex: 1 0 100%;
+  margin: 0;
+  padding: 0 4px 2px;
+  color: #f2efe8;
+  font-size: 12px;
+  line-height: 1.35;
 }
 
 .slate-style-preview {
@@ -321,7 +395,19 @@
   height: 6px;
   background: none;
   border-bottom: 1.5px solid currentColor;
-  clip-path: polygon(0 70%, 12% 20%, 24% 80%, 36% 20%, 48% 80%, 60% 20%, 72% 80%, 84% 20%, 100% 70%, 100% 100%, 0 100%);
+  clip-path: polygon(
+    0 70%,
+    12% 20%,
+    24% 80%,
+    36% 20%,
+    48% 80%,
+    60% 20%,
+    72% 80%,
+    84% 20%,
+    100% 70%,
+    100% 100%,
+    0 100%
+  );
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -371,6 +457,9 @@
   }
   .slate-style-float .slate-style-toolbar > :nth-child(11) {
     animation-delay: 255ms;
+  }
+  .slate-style-float .slate-style-toolbar > :nth-child(12) {
+    animation-delay: 280ms;
   }
 
   .slate-style-float .slate-style-toolbar button:hover {
@@ -425,6 +514,14 @@
     transition: transform 180ms ease;
   }
 
+  .slate-style-glyph--link svg {
+    transition: transform 180ms cubic-bezier(0.2, 0.9, 0.2, 1.2);
+  }
+
+  .slate-style-float .slate-style-toolbar button:hover .slate-style-glyph--link svg {
+    transform: rotate(-12deg);
+  }
+
   .slate-style-float .slate-style-toolbar button:hover .slate-style-glyph--clear svg {
     transform: rotate(90deg);
   }
@@ -452,6 +549,15 @@
   }
 
   .slate-style-menu--out {
+    animation: st-menu-out 180ms ease-in both;
+    pointer-events: none;
+  }
+
+  .slate-style-link {
+    animation: st-menu-in 280ms cubic-bezier(0.16, 1.16, 0.32, 1) both;
+  }
+
+  .slate-style-link--out {
     animation: st-menu-out 180ms ease-in both;
     pointer-events: none;
   }
@@ -599,5 +705,32 @@
   }
   to {
     transform: scaleX(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .slate-style-float .slate-style-toolbar button {
+    min-width: 32px;
+    height: 34px;
+    padding: 0 6px;
+  }
+
+  .slate-style-grip {
+    min-width: 22px !important;
+    padding: 0 5px !important;
+  }
+
+  .slate-style-draw .slate-style-glyph--draw {
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  .slate-style-draw .slate-style-glyph--draw i {
+    width: 12px;
+  }
+
+  .slate-style-pill {
+    top: 5px;
+    height: 34px;
   }
 }

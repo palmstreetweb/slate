@@ -16,10 +16,24 @@ export function RichText({ text }: { text: string }) {
   return runs.map((run, i) => {
     const cls = classFor(run.marks);
     if (!cls) return run.text;
+    const href = run.marks.href;
+    if (!href)
+      return (
+        <span key={i} className={cls}>
+          {run.text}
+        </span>
+      );
+    const web = href.startsWith('http');
     return (
-      <span key={i} className={cls}>
+      <a
+        key={i}
+        className={cls}
+        href={href}
+        target={web ? '_blank' : undefined}
+        rel={web ? 'noopener noreferrer' : undefined}
+      >
         {run.text}
-      </span>
+      </a>
     );
   });
 }

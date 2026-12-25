@@ -66,7 +66,8 @@ type Visibility = {
   /**
    * A short description under the title, so the title itself can stay short
    * (a scenario, an instruction). Line breaks are kept. Phrase marks such as
-   * `[[b:words]]` are optional (ADR-078).
+   * `[[b:words]]` are optional (ADR-078). A hyperlink is `h=` plus a
+   * percent-encoded http(s), mailto, or tel address.
    */
   description?: string;
   visibleIf?: Condition;

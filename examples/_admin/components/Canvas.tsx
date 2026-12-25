@@ -213,6 +213,15 @@ export function Canvas({ formId, schema, selectedQuestion, onCopyChange }: Props
           data-theme={mode}
           {...(hasStepDecorationBackdrop(decoration) ? { 'data-has-decoration': '' } : {})}
           ref={scrollerRef}
+          onClickCapture={(event) => {
+            const link = (event.target as Element | null)?.closest?.('a');
+            if (link) event.preventDefault();
+          }}
+          onKeyDownCapture={(event) => {
+            if (event.key !== 'Enter') return;
+            const link = (event.target as Element | null)?.closest?.('a');
+            if (link) event.preventDefault();
+          }}
           // minHeight 0 beats the form's own `min-height: 100vh` (base.css), so the
           // scroller is the frame's height and its last pixels (OK) can be reached.
           style={{
