@@ -244,7 +244,7 @@ export function Canvas({ formId, schema, selectedQuestion, onCopyChange }: Props
           {/* The counter sits at the foot of the question, as on the public page (where
               the form's box grows with it), not over its options (CH-02, MEDIA-02b). */}
           <div style={{ position: 'relative', minHeight: '100%' }}>
-            <div className="slate-stage" style={{ minHeight: 'auto', padding: '48px 24px 120px' }}>
+            <div className="slate-stage">
               <div
                 key={`${selectedQuestion.id}:${tryKey}`}
                 className="slate-stage-content"

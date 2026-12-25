@@ -215,6 +215,15 @@
   text-transform: var(--slate-transform);
 }
 
+[data-slate-forms] .slate-thanks .slate-title {
+  margin-bottom: 1rem;
+}
+
+[data-slate-forms] .slate-thanks .slate-subtitle {
+  line-height: 1.65;
+  margin-bottom: 28px;
+}
+
 /* A question's description: under the title, a little closer to it than a
    welcome screen's subtitle, line breaks kept (a scenario can be paragraphs). */
 [data-slate-forms] .slate-q-desc {
