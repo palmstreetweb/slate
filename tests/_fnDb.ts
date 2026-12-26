@@ -45,6 +45,8 @@ export type FnDbState = {
     /** 021: the client's retry key. */
     submit_key?: string | null;
   }>;
+  /** 026 form_link_clicks. */
+  clicks: Array<{ form_id: string; url: string; label: string | null }>;
   /** 021 form_uploads, by key. */
   uploads: Map<string, UploadRow>;
   /** 021's numbers and switches, so a test can pin one of them. */
@@ -116,6 +118,7 @@ export function newFnDbState(): FnDbState {
     misses: new Map(),
     log: [],
     submissions: [],
+    clicks: [],
     uploads: new Map(),
     storage: defaultStorage(),
     poolConfig: {},
@@ -132,6 +135,7 @@ export function resetFnDb(s: FnDbState): void {
   s.misses.clear();
   s.log.length = 0;
   s.submissions.length = 0;
+  s.clicks.length = 0;
   s.uploads.clear();
   s.storage = defaultStorage();
   s.now = null;
@@ -672,6 +676,32 @@ export function fnDbPool(s: FnDbState) {
         if (s.fail.schema) throw new Error('schema read failed');
         const f = s.forms.get(params[0] as string);
         return { rows: f ? [{ published_schema: f.published_schema }] : [] };
+      }
+      if (sql.includes('from public.forms') && sql.includes('published_schema') && !sql.includes('has_schema')) {
+        if (s.fail.gate) throw new Error('gate failed');
+        const f = s.forms.get(params[0] as string);
+        if (!f) return { rows: [] };
+        return {
+          rows: [
+            {
+              id: f.id,
+              status: f.status,
+              deleted_at: f.deleted_at,
+              owner_id: f.owner_id,
+              fill_password_hash: f.fill_password_hash,
+              published_schema: f.published_schema,
+            },
+          ],
+        };
+      }
+      if (/insert into public\.form_link_clicks/.test(sql)) {
+        if (s.fail.insert) throw new Error('insert failed');
+        s.clicks.push({
+          form_id: params[0] as string,
+          url: params[1] as string,
+          label: (params[2] as string | null) ?? null,
+        });
+        return { rows: [] };
       }
       if (sql.includes('from public.forms') && sql.includes('has_schema')) {
         if (s.fail.gate) throw new Error('gate failed');

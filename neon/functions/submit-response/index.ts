@@ -1,7 +1,8 @@
 /**
  * Neon Function: public form submit (ADR-029, limits ADR-058)
  * + password-locked form unlock (ADR-043, `{ op: 'unlock' }` on the same URL)
- * + the public form lookup (ADR-061, `GET ?op=form&slug=`).
+ * + the public form lookup (ADR-061, `GET ?op=form&slug=`)
+ * + outbound phrase-link clicks (ADR-080, `{ op: 'click' }`, migration 026).
  * Deploy: neon functions deploy submitresponse --src neon/functions/submit-response
  * DATABASE_URL is injected by Neon. Needs migrations 016 (consume_submit_rates,
  * try_fill_password), 017 (lookup_public_form), 019 (close settings,
@@ -61,6 +62,12 @@ import { computeScoreCore } from './scoring.js';
 import { signupSlotsOf } from './signup.js';
 import { formZipAreas } from './geo.js';
 import { aboutMinutes, charge, intEnv, ipMax, ownerKey, units, type Bucket } from './rateGate.js';
+import {
+  clampClickLabel,
+  isFormId,
+  normalizeClickUrl,
+  schemaHasHref,
+} from './linkClick.js';
 
 /** Hard caps on what one submission may carry (ADR-046, ADR-058). */
 const MAX_BODY_BYTES = 64 * 1024;
@@ -85,6 +92,8 @@ export const LIMITS = {
   failIp: intEnv('UNLOCK_RATE_FAIL_IP_MAX', 500), // misses / h, IP, all forms
   failForm: intEnv('UNLOCK_RATE_FAIL_FORM_MAX', 300), // misses / h, form, all IPs
   formMiss: intEnv('FORM_LOOKUP_MISS_MAX', 300), // distinct unknown slugs / 10 min, IP (ADR-061)
+  clickIpOwner: intEnv('CLICK_RATE_IP_OWNER_MAX', 8000), // clicks / h, IP + form owner (ADR-080)
+  clickIp: intEnv('CLICK_RATE_IP_MAX', 20000), // clicks / h, IP
 };
 console.info('[submitresponse] limits (ADR-058, ADR-061)', LIMITS);
 
@@ -591,6 +600,92 @@ async function handleUnlock(c: Context, body: Record<string, unknown>) {
   });
 }
 
+/**
+ * Record one outbound phrase-link click (ADR-080). Shape checks first (no DB),
+ * then the published form, lock, schema allow-list, then one all-or-nothing
+ * rate statement, then the insert. A bad payload writes nothing. Respondents
+ * never see a tracking error: the page fires this in the background.
+ */
+async function handleClick(c: Context, body: Record<string, unknown>) {
+  const formId = body.formId;
+  const url = normalizeClickUrl(body.url);
+  const label = clampClickLabel(body.label);
+  if (
+    !isFormId(formId) ||
+    !url ||
+    (body.label !== undefined && typeof body.label !== 'string') ||
+    (body.unlockToken !== undefined && typeof body.unlockToken !== 'string')
+  ) {
+    return c.text('Missing fields', 400);
+  }
+
+  type ClickGate = {
+    id: string;
+    status: string;
+    deleted_at: string | null;
+    owner_id: string | null;
+    fill_password_hash: string | null;
+    published_schema: unknown;
+  };
+  let form: ClickGate | undefined;
+  try {
+    form = (
+      await pool.query<ClickGate>(
+        `select id, status, deleted_at, owner_id, fill_password_hash, published_schema
+           from public.forms where id = $1`,
+        [formId],
+      )
+    ).rows[0];
+  } catch (err) {
+    console.error('[submitresponse] click lookup failed', err);
+    return c.text('Temporarily unavailable', 503);
+  }
+  if (!form || form.deleted_at || form.status !== 'published' || form.published_schema == null) {
+    return c.text('Form not available', 404);
+  }
+  if (
+    form.fill_password_hash &&
+    !isValidUnlockToken(form.id, form.fill_password_hash, body.unlockToken)
+  ) {
+    return c.json({ error: 'locked' }, 401);
+  }
+  if (!schemaHasHref(form.published_schema, url)) {
+    return c.text('Unknown link', 400);
+  }
+
+  const ip = clientIp((n) => c.req.header(n));
+  try {
+    const verdict = await charge(pool, [
+      {
+        key: `click:ipo:${ip}:${ownerKey(form.owner_id)}`,
+        win: 3600,
+        max: ipMax(ip, LIMITS.clickIpOwner),
+      },
+      { key: `click:ip:${ip}`, win: 3600, max: ipMax(ip, LIMITS.clickIp) },
+    ]);
+    if (!verdict.ok) {
+      c.header('Retry-After', String(verdict.retryAfter));
+      c.header('Cache-Control', 'no-store');
+      return c.json({ error: 'rate_limited', retryAfterSeconds: verdict.retryAfter }, 429);
+    }
+  } catch (err) {
+    console.error('[submitresponse] click rate failed', err);
+    return c.text('Temporarily unavailable', 503);
+  }
+
+  try {
+    await pool.query(
+      `insert into public.form_link_clicks (form_id, url, label) values ($1, $2, $3)`,
+      [form.id, url, label],
+    );
+  } catch (err) {
+    console.error('[submitresponse] click insert failed', err);
+    return c.text('Temporarily unavailable', 503);
+  }
+  c.header('Cache-Control', 'no-store');
+  return c.body(null, 204);
+}
+
 app.post(
   '/',
   // Counted in bytes, chunked bodies included, before anything is parsed.
@@ -613,6 +708,7 @@ app.post(
     if (!isObj(body)) return c.text('Invalid JSON', 400);
 
     if (body.op === 'unlock') return handleUnlock(c, body);
+    if (body.op === 'click') return handleClick(c, body);
 
     const { formId, answers, meta, unlockToken, submitId } = body;
     if (

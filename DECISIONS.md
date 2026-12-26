@@ -1933,3 +1933,18 @@ Decision:
 Consequences: Deploy `invitesend` with `RESEND_API_KEY` and `NEON_AUTH_URL`, put its URL in Vercel as `VITE_INVITE_URL`, redeploy `authemail` and `notifysend` for Reply-To and preheader, then ship the SPA. Inbox placement also needs a custom domain on Vercel that matches `palmstreetweb.com`; code cannot fix a `*.vercel.app` link by itself.
 
 Revisit when: Slate has a custom domain, or invite mail needs a resend button.
+
+## ADR-080 — Outbound hyperlink click tracking
+
+Date: 2026-12-26. Status: proposed.
+
+Context: Phrase links (`[[h=…]]`, ADR-078 addendum) now render on live forms, including Thank You screens that point at a site, a mailbox, or a phone number. Owners want to see how often respondents tap each link. The engine stays a guest in someone else's page; tracking belongs to the hosted fill app and the Neon backend.
+
+Decision:
+
+1. **Live published fill only.** `PublicFill` listens for clicks on rendered `<a href>` tags and beacons `{ op: 'click', formId, url, label }` to `submitresponse`. The `<a>` keeps its real URL, so hover, `mailto:`, and `tel:` still work. `navigator.sendBeacon` with `text/plain` (CORS-safelisted) is tried first; `fetch(..., { keepalive: true })` is the fallback. Tracking never calls `preventDefault`. The editor canvas, `/forms/:id/preview`, and portable `/r?d=` links do not send clicks.
+2. **Table + Function, not an anonymous RPC.** Migration `026_form_link_clicks.sql` adds `form_link_clicks` (form id, url, label, created_at) with RLS forced and no Data API grants. The Function validates the form id, URL scheme (`https:`, `http:`, `mailto:`, `tel:`), and that the URL is a phrase link on the published schema, then rate-limits with `consume_submit_rates` (IP + owner 8000/h, IP 20000/h; fail closed) and inserts. Locked forms need this tab's unlock token. Existing forms and responses are untouched.
+3. **Owners and collaborators read aggregates.** `list_form_link_clicks(p_form_id)` is SECURITY DEFINER, granted to `authenticated` only, and returns rows only when `can_access_form` is true. The Responses page shows a **Link Clicks** card: label, URL, total clicks, and click-through vs submission count. Totals are used rather than unique visitors: clicks store no IP, cookie, or fingerprint.
+4. **Deploy.** Apply 026 after 025 → refresh the Data API schema cache → redeploy `submitresponse` → ship the SPA. Until 026 is applied, click inserts 503 and the studio card stays empty. Rollback: SPA, Function, then 026's rollback block.
+
+Revisit when: unique-visitor counts are needed, or phrase links can be piped.

@@ -302,6 +302,8 @@ describe('submit: failures', () => {
       failIp: 500,
       failForm: 300,
       formMiss: 300,
+      clickIpOwner: 8000,
+      clickIp: 20000,
     });
   });
 
