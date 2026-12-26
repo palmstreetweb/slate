@@ -269,6 +269,8 @@ async function sendResend(
     body: JSON.stringify({
       from,
       to: [to],
+      reply_to:
+        process.env.AUTH_EMAIL_REPLY_TO?.trim() || 'Palm Street Web <hello@palmstreetweb.com>',
       subject: AUTH_EMAIL_SUBJECT,
       html: content.html,
       text: content.text,

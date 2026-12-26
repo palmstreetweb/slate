@@ -19,6 +19,7 @@ export {
   getSubmitUrl,
   getStorageSignUrl,
   hasStorageSignUrl,
+  getInviteSendUrl,
 } from './config.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- neon-js adapter generics are unstable across beta builds

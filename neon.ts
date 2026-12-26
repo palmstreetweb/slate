@@ -26,6 +26,10 @@ export default defineConfig({
         name: 'Slate branded auth email',
         source: './neon/functions/auth-email/index.ts',
       },
+      invitesend: {
+        name: 'Slate collaborator invite emails',
+        source: './neon/functions/invite-send/index.ts',
+      },
       notifysend: {
         name: 'Slate new-response emails',
         source: './neon/functions/notify-send/index.ts',

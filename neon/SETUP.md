@@ -144,6 +144,7 @@ npx neonctl@latest auth   # once
 npx neonctl@latest functions deploy submitresponse --src neon/functions/submit-response --project-id <id>
 npx neonctl@latest functions deploy storagesign --src neon/functions/storage-sign --project-id <id> --env NEON_AUTH_URL=https://<ep>.neonauth.<region>.aws.neon.tech/neondb/auth
 npx neonctl@latest functions deploy authemail --src neon/functions/auth-email --project-id <id>
+npx neonctl@latest functions deploy invitesend --src neon/functions/invite-send --project-id <id> --env RESEND_API_KEY=… --env NEON_AUTH_URL=https://<ep>.neonauth.<region>.aws.neon.tech/neondb/auth
 npx neonctl@latest functions deploy notifysend --src neon/functions/notify-send --project-id <id> --env RESEND_API_KEY=… --env UNSUB_SECRET=… --env NOTIFY_PUBLIC_URL=https://…
 ```
 
@@ -151,8 +152,10 @@ Or use `neon.ts` + `npx neonctl@latest deploy` when the project is linked.
 
 Set function env (repeatable `--env KEY=VALUE`):
 
-- `RESEND_API_KEY` — **required** on `authemail` and `notifysend`. `submitresponse` sends no email; owners who turn emails on get them from the `notifysend` schedule (ADR-072).
+- `RESEND_API_KEY` — **required** on `authemail`, `invitesend`, and `notifysend`. `submitresponse` sends no email; owners who turn emails on get them from the `notifysend` schedule (ADR-072).
+- `invitesend`: `NEON_AUTH_URL` (required, ADR-079), optional `STUDIO_URL`, `INVITE_EMAIL_FROM`, `INVITE_REPLY_TO`
 - `notifysend`: `UNSUB_SECRET` and `NOTIFY_PUBLIC_URL` (required, ADR-072), `STUDIO_URL` and `NOTIFY_EMAIL_FROM` (optional)
+- Optional Reply-To on every sender: `AUTH_EMAIL_REPLY_TO`, `NOTIFY_EMAIL_REPLY_TO`, `INVITE_REPLY_TO` (default `Palm Street Web <hello@palmstreetweb.com>`)
 - `authemail` and `storagesign`: `NEON_AUTH_URL` (Auth base, for JWKS — storagesign verifies owner JWTs with it, ADR-046)
 - Optional rate limits (ADR-058). Integers only; anything else keeps the default, and each Function logs its effective limits on start. Windows are fixed.
   - `submitresponse`: `SUBMIT_RATE_IP_OWNER_MAX` (2000 units of 4 KiB per hour, IP + form owner), `SUBMIT_RATE_IP_MAX` (10000 units per hour, IP), `UNLOCK_RATE_PW_MAX` (2000 password attempts per 10 min, IP + owner), `UNLOCK_RATE_PW_IP_MAX` (10000 per 10 min, IP), `UNLOCK_RATE_FAIL_IP_MAX` (500 misses per hour, IP), `UNLOCK_RATE_FAIL_FORM_MAX` (300 misses per hour, form), `FORM_LOOKUP_MISS_MAX` (300 distinct unknown slugs per 10 min, IP; form loads and unlocks, ADR-061)
@@ -173,6 +176,7 @@ VITE_STORAGE_SIGN_URL=https://….neon.tech/…/storagesign
 VITE_NEON_URL=https://ep-….aws.neon.tech/neondb
 VITE_SUBMIT_URL=…
 VITE_STORAGE_SIGN_URL=…
+VITE_INVITE_URL=https://….invitesend….neon.tech
 VITE_PUBLIC_FORM_BASE=https://slateforms.vercel.app
 # VITE_ADMIN_OFFLINE=1   # local UI without Neon
 ```
@@ -189,7 +193,20 @@ Neon’s shared Google keys are fine for demos. For branded production:
 4. Neon Console → **Auth → Configuration → Google** → paste **your** Client ID + Secret (turn off shared keys)
 5. Confirm trusted domains include `https://slateforms.vercel.app`
 
-## 8. Rotate DB password (if it ever leaked)
+## 8. Keep Slate mail out of Spam (ADR-079)
+
+SPF, DKIM, and DMARC already pass for `notifications@palmstreetweb.com`. Inbox placement still depends on the steps below. Code changes in this repo are not enough while links point at `*.vercel.app`.
+
+1. Attach a custom domain on the Vercel `slate` project that sits under `palmstreetweb.com` (for example `slate.palmstreetweb.com`). Keep `slateforms.vercel.app` working so printed links do not break.
+2. Set Vercel `VITE_PUBLIC_FORM_BASE` to that custom origin.
+3. Set `STUDIO_URL` on `invitesend` and `notifysend` to the same origin, then redeploy those Functions.
+4. Add the custom origin to Neon Auth trusted domains, Google OAuth JavaScript origins, and the Auth webhook URL if it should move off `slateforms.vercel.app`.
+5. Deploy `invitesend`, set Vercel `VITE_INVITE_URL` to its URL, redeploy `authemail` and `notifysend`, then ship the SPA.
+6. In Resend, keep the domain verified. Optional: turn on open/click tracking only if you need it; tracking pixels can hurt transactional mail.
+7. DNS: keep `send.palmstreetweb.com` SPF (`include:amazonses.com`) and `resend._domainkey`. Tighten DMARC from `p=quarantine; pct=25` to `p=quarantine; pct=100` (or `p=reject`) once reports look clean, and add a `rua=` mailbox. Apex SPF stays Google-only; Resend uses the `send.` subdomain.
+8. After a test invite, open the message in Gmail → Show original. Confirm Inbox, `dmarc=pass`, Reply-To present, and links on the custom domain. If it still lands in Spam, mark it Not spam once so Gmail can learn this sender.
+
+## 9. Rotate DB password (if it ever leaked)
 
 If a Neon role password appeared in a terminal log or chat:
 

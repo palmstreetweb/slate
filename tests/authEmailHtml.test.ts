@@ -19,6 +19,8 @@ describe('buildSignInEmail', () => {
     expect(html).toContain('https://slateforms.vercel.app/#/?token=abc');
     expect(html).toContain('Sign in to Slate');
     expect(html).toContain('Your login is ready.');
+    expect(html).toContain('mso-hide:all');
+    expect(html).not.toContain('opacity:0;color:#15181D');
     // Login report: the old "Copy code" link opened a JSON 404 on Neon's host.
     expect(html).not.toContain('Copy code');
     expect(html).not.toContain('<script');
