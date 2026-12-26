@@ -14,8 +14,10 @@ import {
 } from 'react';
 import type { Question } from '@/index.js';
 import {
+  applyHref,
   applyMark,
   marksInRange,
+  normalizePhraseHref,
   plainText,
   type DrawId,
   type DrawTime,
@@ -57,7 +59,17 @@ const TIMES: Array<{ id: DrawTime; label: string }> = [
 const TOOL_OUT_MS = 220;
 const DRAW_OUT_MS = 180;
 
-function MarkGlyph({ id }: { id: (typeof LOOKS)[number]['id'] | 'draw' | 'clear' }) {
+function hrefIssue(raw: string): string | null {
+  const t = raw.trim();
+  if (!t) return 'Enter a web address.';
+  if (/^(javascript|data|vbscript|file|blob):/i.test(t)) {
+    return 'That address isn’t allowed. Use https, http, email, or phone.';
+  }
+  if (!normalizePhraseHref(t)) return 'That doesn’t look like a web address.';
+  return null;
+}
+
+function MarkGlyph({ id }: { id: (typeof LOOKS)[number]['id'] | 'draw' | 'link' | 'clear' }) {
   if (id === 'bold') return <span className="slate-style-glyph slate-style-glyph--bold">B</span>;
   if (id === 'italic')
     return <span className="slate-style-glyph slate-style-glyph--italic">I</span>;
@@ -74,6 +86,16 @@ function MarkGlyph({ id }: { id: (typeof LOOKS)[number]['id'] | 'draw' | 'clear'
       <span className="slate-style-glyph slate-style-glyph--draw">
         Draw
         <i />
+      </span>
+    );
+  }
+  if (id === 'link') {
+    return (
+      <span className="slate-style-glyph slate-style-glyph--link" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="14" height="14">
+          <path d="M6.6 9.4a2.6 2.6 0 0 1 0-3.7l1.8-1.8a2.6 2.6 0 1 1 3.7 3.7L11 8.7" />
+          <path d="M9.4 6.6a2.6 2.6 0 0 1 0 3.7L7.6 12a2.6 2.6 0 1 1-3.7-3.7L5 7.3" />
+        </svg>
       </span>
     );
   }
@@ -164,18 +186,55 @@ function restoreSelection(root: HTMLElement, start: number, end: number) {
   sel?.addRange(range);
 }
 
+function fitToolbar(
+  host: HTMLElement,
+  box: DOMRect,
+  width: number,
+  height: number,
+): { top: number; left: number } {
+  const frame = host.getBoundingClientRect();
+  const left = Math.min(
+    Math.max(8, box.left - frame.left + host.scrollLeft + box.width / 2 - width / 2),
+    Math.max(8, host.clientWidth - width - 8),
+  );
+  const below = box.bottom - frame.top + host.scrollTop + 12;
+  const blocked = [...host.querySelectorAll('.slate-confirm, .slate-thanks-restart, .slate-ok-btn')];
+  const blockedTop = blocked.length
+    ? Math.min(...blocked.map((el) => el.getBoundingClientRect().top)) - frame.top + host.scrollTop
+    : Infinity;
+  const blockedBottom = blocked.length
+    ? Math.max(...blocked.map((el) => el.getBoundingClientRect().bottom)) - frame.top + host.scrollTop
+    : 0;
+  const topbar = host.querySelector('.slate-topbar');
+  const minTop = topbar
+    ? topbar.getBoundingClientRect().bottom - frame.top + host.scrollTop + 8
+    : 8;
+  let top = below;
+  if (below + height >= Math.min(blockedTop - 8, host.scrollTop + host.clientHeight - 12)) {
+    top = Math.max(below, blockedBottom + 12);
+  }
+  top = Math.min(Math.max(minTop, top), Math.max(minTop, host.scrollHeight - height - 8));
+  return { top, left };
+}
+
 export function TextStyleToolbar({ hostRef, question, onCopyChange }: Props) {
   const [toolbar, setToolbar] = useState<{ top: number; left: number } | null>(null);
   const [toolbarOut, setToolbarOut] = useState(false);
   const [drawOpen, setDrawOpen] = useState(false);
   const [drawOut, setDrawOut] = useState(false);
+  const [linkOpen, setLinkOpen] = useState(false);
+  const [linkOut, setLinkOut] = useState(false);
+  const [linkDraft, setLinkDraft] = useState('');
+  const [linkError, setLinkError] = useState<string | null>(null);
   const [draggingUi, setDraggingUi] = useState(false);
   const [appearKey, setAppearKey] = useState(0);
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
   const [active, setActive] = useState<Marks>({});
   const leaveTimer = useRef<number | null>(null);
   const drawTimer = useRef<number | null>(null);
+  const linkTimer = useRef<number | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const linkInput = useRef<HTMLInputElement>(null);
   const saved = useRef<{ path: string; start: number; end: number } | null>(null);
   const holding = useRef(false);
   const selecting = useRef(false);
@@ -191,22 +250,15 @@ export function TextStyleToolbar({ hostRef, question, onCopyChange }: Props) {
     const host = hostRef.current;
     if (!host) return;
     pendingBox.current = box;
-    const frame = host.getBoundingClientRect();
-    const width = barRef.current?.offsetWidth ?? 368;
-    const height = barRef.current?.offsetHeight ?? 52;
-    const left = Math.min(
-      Math.max(12, box.left - frame.left + host.scrollLeft + box.width / 2 - width / 2),
-      Math.max(12, host.scrollWidth - width - 12),
-    );
-    const below = box.bottom - frame.top + host.scrollTop + 12;
-    const above = box.top - frame.top + host.scrollTop - height - 10;
-    const top =
-      below + height < host.scrollTop + host.clientHeight - 12 ? below : Math.max(12, above);
-    setToolbar({ top, left });
+    const shell = barRef.current?.parentElement;
+    const width = shell?.offsetWidth ?? barRef.current?.offsetWidth ?? 410;
+    const height = shell?.offsetHeight ?? barRef.current?.offsetHeight ?? 52;
+    setToolbar(fitToolbar(host, box, width, height));
   };
 
   const hideToolbar = () => {
     closeDraw();
+    closeLink();
     setPill(null);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setToolbar(null);
@@ -233,6 +285,22 @@ export function TextStyleToolbar({ hostRef, question, onCopyChange }: Props) {
     drawTimer.current = window.setTimeout(() => {
       setDrawOpen(false);
       setDrawOut(false);
+    }, DRAW_OUT_MS);
+  };
+
+  const closeLink = () => {
+    setLinkError(null);
+    if (!linkOpen && !linkOut) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setLinkOpen(false);
+      setLinkOut(false);
+      return;
+    }
+    setLinkOut(true);
+    if (linkTimer.current) window.clearTimeout(linkTimer.current);
+    linkTimer.current = window.setTimeout(() => {
+      setLinkOpen(false);
+      setLinkOut(false);
     }, DRAW_OUT_MS);
   };
 
@@ -281,11 +349,12 @@ export function TextStyleToolbar({ hostRef, question, onCopyChange }: Props) {
   const clampToolbar = (top: number, left: number) => {
     const host = hostRef.current;
     if (!host) return { top, left };
-    const width = barRef.current?.offsetWidth ?? 368;
-    const height = barRef.current?.offsetHeight ?? 52;
+    const shell = barRef.current?.parentElement;
+    const width = shell?.offsetWidth ?? barRef.current?.offsetWidth ?? 410;
+    const height = shell?.offsetHeight ?? barRef.current?.offsetHeight ?? 52;
     return {
       top: Math.min(Math.max(8, top), Math.max(8, host.scrollHeight - height - 8)),
-      left: Math.min(Math.max(8, left), Math.max(8, host.scrollWidth - width - 8)),
+      left: Math.min(Math.max(8, left), Math.max(8, host.clientWidth - width - 8)),
     };
   };
 
@@ -313,6 +382,29 @@ export function TextStyleToolbar({ hostRef, question, onCopyChange }: Props) {
     });
   };
 
+  const paintHref = (href: string | null) => {
+    const range = saved.current;
+    if (!range) return;
+    const stored = readCopy(questionRef.current, range.path);
+    if (stored == null) return;
+    holding.current = true;
+    onCopyChange(range.path, applyHref(stored, range.start, range.end, href));
+    window.requestAnimationFrame(() => {
+      keepHighlight();
+      holding.current = false;
+    });
+  };
+
+  const applyLink = () => {
+    const issue = hrefIssue(linkDraft);
+    if (issue) {
+      setLinkError(issue);
+      return;
+    }
+    paintHref(linkDraft);
+    closeLink();
+  };
+
   const hideRef = useRef(hideToolbar);
   const refreshRef = useRef(refreshSelection);
   hideRef.current = hideToolbar;
@@ -324,23 +416,16 @@ export function TextStyleToolbar({ hostRef, question, onCopyChange }: Props) {
     const bar = barRef.current;
     const box = pendingBox.current;
     if (!host || !bar) return;
-    const frame = host.getBoundingClientRect();
-    const width = bar.offsetWidth;
-    const height = bar.offsetHeight;
-    const left = Math.min(
-      Math.max(12, box.left - frame.left + host.scrollLeft + box.width / 2 - width / 2),
-      Math.max(12, host.scrollWidth - width - 12),
-    );
-    const below = box.bottom - frame.top + host.scrollTop + 12;
-    const above = box.top - frame.top + host.scrollTop - height - 10;
-    const top =
-      below + height < host.scrollTop + host.clientHeight - 12 ? below : Math.max(12, above);
+    const shell = bar.parentElement;
+    const width = shell?.offsetWidth ?? bar.offsetWidth;
+    const height = shell?.offsetHeight ?? bar.offsetHeight;
+    const next = fitToolbar(host, box, width, height);
     setToolbar((cur) => {
       if (!cur) return cur;
-      if (Math.abs(cur.top - top) < 0.5 && Math.abs(cur.left - left) < 0.5) return cur;
-      return { top, left };
+      if (Math.abs(cur.top - next.top) < 0.5 && Math.abs(cur.left - next.left) < 0.5) return cur;
+      return next;
     });
-  }, [appearKey, drawOpen, drawOut, toolbar, hostRef]);
+  }, [appearKey, drawOpen, drawOut, linkOpen, linkOut, linkError, toolbar, hostRef]);
 
   useEffect(() => {
     const onSel = () => refreshRef.current();
@@ -392,6 +477,12 @@ export function TextStyleToolbar({ hostRef, question, onCopyChange }: Props) {
     setActive(marksInRange(stored, range.start, range.end));
   }, [question]);
 
+  useLayoutEffect(() => {
+    if (!linkOpen || linkOut) return;
+    linkInput.current?.focus();
+    linkInput.current?.select();
+  }, [linkOpen, linkOut]);
+
   if (!toolbar) return null;
 
   return (
@@ -399,7 +490,8 @@ export function TextStyleToolbar({ hostRef, question, onCopyChange }: Props) {
       className={`slate-style-float${toolbarOut ? ' slate-style-float--out' : ''}${draggingUi ? ' slate-style-float--drag' : ''}`}
       style={{ top: toolbar.top, left: toolbar.left }}
       onMouseDown={(event: MouseEvent) => {
-        event.preventDefault();
+        const target = event.target;
+        if (!(target instanceof HTMLInputElement)) event.preventDefault();
         holding.current = true;
       }}
       onMouseUp={() => {
@@ -483,6 +575,7 @@ export function TextStyleToolbar({ hostRef, question, onCopyChange }: Props) {
             pressed={Boolean(active.draw)}
             className="slate-style-draw"
             onClick={() => {
+              closeLink();
               if (drawOpen && !drawOut) closeDraw();
               else {
                 if (drawTimer.current) window.clearTimeout(drawTimer.current);
@@ -505,6 +598,25 @@ export function TextStyleToolbar({ hostRef, question, onCopyChange }: Props) {
               <MarkGlyph id={look.id} />
             </ToolButton>
           ))}
+          <ToolButton
+            title="Link"
+            expanded={linkOpen && !linkOut}
+            pressed={Boolean(active.href)}
+            onClick={() => {
+              closeDraw();
+              if (linkOpen && !linkOut) closeLink();
+              else {
+                if (linkTimer.current) window.clearTimeout(linkTimer.current);
+                setLinkOut(false);
+                setLinkError(null);
+                setLinkDraft(active.href ?? '');
+                setLinkOpen(true);
+              }
+            }}
+            onHover={movePill}
+          >
+            <MarkGlyph id="link" />
+          </ToolButton>
           <span className="slate-style-sep" />
           <ToolButton title="Clear" onClick={() => paintStyle('clear')} onHover={movePill}>
             <MarkGlyph id="clear" />
@@ -550,6 +662,55 @@ export function TextStyleToolbar({ hostRef, question, onCopyChange }: Props) {
               </button>
             ))}
           </div>
+        ) : null}
+        {linkOpen ? (
+          <form
+            className={`slate-style-link${linkOut ? ' slate-style-link--out' : ''}`}
+            onSubmit={(event) => {
+              event.preventDefault();
+              applyLink();
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                closeLink();
+                keepHighlight();
+              }
+            }}
+          >
+            <input
+              ref={linkInput}
+              type="text"
+              inputMode="url"
+              autoComplete="off"
+              spellCheck={false}
+              aria-label="Link address"
+              placeholder="https://"
+              value={linkDraft}
+              onChange={(event) => {
+                setLinkDraft(event.target.value);
+                if (linkError) setLinkError(null);
+              }}
+            />
+            <button type="submit">Apply</button>
+            {active.href ? (
+              <button
+                type="button"
+                onClick={() => {
+                  paintHref(null);
+                  closeLink();
+                }}
+              >
+                Remove
+              </button>
+            ) : null}
+            {linkError ? (
+              <p className="slate-style-link-err" role="alert">
+                {linkError}
+              </p>
+            ) : null}
+          </form>
         ) : null}
       </div>
     </div>

@@ -44,6 +44,24 @@ describe('sanitizeUntrustedSchema (portable links, ADR-046)', () => {
     expect((s.brand as { logo?: string }).logo).toBeUndefined();
   });
 
+  it('drops unsafe phrase links and keeps the words', () => {
+    const s = sanitizeUntrustedSchema({
+      ...base,
+      questions: [
+        {
+          id: 'w',
+          type: 'welcome',
+          title: 'Hello',
+          subtitle: 'See [[h=javascript%3Aalert%281%29:this]] and [[h=https%3A%2F%2Fjw.org:that]].',
+          cta: 'Go',
+        },
+        { id: 't', type: 'thanks', title: 'Thanks.' },
+      ],
+    } as unknown as Schema);
+    const welcome = s.questions[0] as { subtitle?: string };
+    expect(welcome.subtitle).toBe('See this and [[h=https%3A%2F%2Fjw.org:that]].');
+  });
+
   it('caps runaway text', () => {
     const s = sanitizeUntrustedSchema({
       ...base,

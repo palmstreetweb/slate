@@ -280,8 +280,8 @@ export function Form<S extends Schema>({
     [currentQuestion, setAnswer, next, playInteractionSound, scheduleAutoAdvance],
   );
 
+  // The declined screen takes no keys: the consent question's A/B would act unseen.
   useKeyboardNav({
-    // The declined screen takes no keys: the consent question's A/B would act unseen.
     currentQ: state.declined ? null : currentQuestion,
     onAdvance: advanceWithSound,
     onBack: backWithClear,

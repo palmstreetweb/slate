@@ -1914,6 +1914,8 @@ Decision:
 3. **Studio highlight toolbar.** On the live preview, the owner highlights copy and lets go. A toolbar appears below the selection, stays still while they style, and can be dragged. The inspector still edits the plain words; marks whose phrases remain are kept.
 4. **Owner-facing lists strip marks.** Outline titles, issue names, Responses headers, and review rows show the plain words.
 
+Addendum (2026-12-25): a highlighted phrase may also be a hyperlink. The flag is `h=` plus `encodeURIComponent` of the address, so the mark still splits on the first colon and a URL’s own colons stay inside the flag. Allowed schemes are `https:`, `http:`, `mailto:`, and `tel:`. A bare domain such as `jw.org/medical` is stored as `https://`. `javascript:`, `data:`, `vbscript:`, and other schemes are refused. The engine renders a real `<a>`: web links open in a new tab with `rel="noopener noreferrer"`; mail and phone links do not. The studio live preview (`data-slate-preview`) keeps the click from navigating so the owner can still highlight and unlink. Portable schemas drop unsafe phrase links and keep the words.
+
 ## ADR-079 — Collaborator invite emails, and mail that can land in the inbox
 
 Date: 2026-12-25. Status: proposed.

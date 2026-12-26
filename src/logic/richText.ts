@@ -7,7 +7,8 @@
  *   [[b,c:Read this]] before you continue.
  *
  * Flags: b bold, i italic, u underline, s strike, c accent color,
- * d=sweep|center|double|marker|circle|box|scribble|jagged, t=fast|slow.
+ * d=sweep|center|double|marker|circle|box|scribble|jagged, t=fast|slow,
+ * h= a percent-encoded http(s), mailto, or tel address.
  * Unknown marks stay literal.
  */
 
@@ -30,51 +31,87 @@ export type Marks = {
   accent?: true;
   draw?: DrawId;
   time?: DrawTime;
+  href?: string;
 };
 
 export type Run = { text: string; marks: Marks };
 
 export type MarkAction = keyof Marks | DrawId | DrawTime | 'clear';
 
-const DRAWS: ReadonlyArray<DrawId> = [
-  'sweep',
-  'center',
-  'double',
-  'marker',
-  'circle',
-  'box',
-  'scribble',
-  'jagged',
-];
-const TIMES: ReadonlyArray<DrawTime> = ['fast', 'medium', 'slow'];
-const MARK_RE = /\[\[([^[\]]+):((?:(?!\]\]).)+)\]\]/g;
+const MARK_RE = /\[\[([^[\]]+?):((?:(?!\]\]).)+)\]\]/g;
+const SCHEME_RE = /^([a-z][a-z\d+-]*):/i;
+const MAIL_RE = /^mailto:[^\s<>]+@[^\s<>]+$/i;
+const TEL_RE = /^tel:\+?[\d().\s-]{3,}$/i
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DRAW_RE = /^(sweep|center|double|marker|circle|box|scribble|jagged)$/;
+const TIME_RE = /^(fast|medium|slow)$/;
 
-function isDraw(value: string): value is DrawId {
-  return (DRAWS as ReadonlyArray<string>).includes(value);
+const isDraw = (value: string): value is DrawId => DRAW_RE.test(value);
+const isTime = (value: string): value is DrawTime => TIME_RE.test(value);
+const SIMPLE = { b: 'bold', i: 'italic', u: 'underline', s: 'strike', c: 'accent' } as const;
+
+function webHref(raw: string): string | null {
+  try {
+    const u = new URL(raw);
+    if ((u.protocol !== 'http:' && u.protocol !== 'https:') || !u.hostname) return null;
+    return u.href;
+  } catch {
+    return null;
+  }
 }
 
-function isTime(value: string): value is DrawTime {
-  return (TIMES as ReadonlyArray<string>).includes(value);
+/** Safe phrase URL, or null. Bare domains get https://. */
+export function normalizePhraseHref(raw: string): string | null {
+  const t = raw.trim();
+  if (!t) return null;
+  const scheme = SCHEME_RE.exec(t)?.[1]?.toLowerCase();
+  if (scheme === 'mailto') return MAIL_RE.test(t) ? t : null;
+  if (scheme === 'tel') return TEL_RE.test(t) ? t.replace(/\s+/g, '') : null;
+  if (scheme === 'http' || scheme === 'https') return webHref(t);
+  if (scheme) return null;
+  if (EMAIL_RE.test(t)) return `mailto:${t}`;
+  if (
+    /\s/.test(t) ||
+    t.startsWith('/') ||
+    t.startsWith('?') ||
+    t.startsWith('#') ||
+    !t.includes('.')
+  ) {
+    return null;
+  }
+  return webHref(`https://${t.replace(/^\/+/, '')}`);
+}
+
+function readHref(raw: string): string | null {
+  try {
+    const t = decodeURIComponent(raw).trim();
+    if (/^https?:\/\/[^/?#\s]+/i.test(t)) return t;
+    return MAIL_RE.test(t) || /^tel:\+?[\d().-]{3,}$/i.test(t) ? t : null;
+  } catch {
+    return null;
+  }
 }
 
 function parseFlags(raw: string): Marks | null {
   const marks: Marks = {};
   for (const part of raw.split(',')) {
-    if (part === 'b') marks.bold = true;
-    else if (part === 'i') marks.italic = true;
-    else if (part === 'u') marks.underline = true;
-    else if (part === 's') marks.strike = true;
-    else if (part === 'c') marks.accent = true;
+    const simple = SIMPLE[part as keyof typeof SIMPLE];
+    if (simple) marks[simple] = true;
     else if (part === 'd=wave') marks.draw = 'sweep';
-    else if (part.startsWith('d=') && isDraw(part.slice(2))) marks.draw = part.slice(2) as DrawId;
-    else if (part.startsWith('t=') && isTime(part.slice(2))) marks.time = part.slice(2) as DrawTime;
-    else return null;
+    else if (part.startsWith('d=') && DRAW_RE.test(part.slice(2)))
+      marks.draw = part.slice(2) as DrawId;
+    else if (part.startsWith('t=') && TIME_RE.test(part.slice(2)))
+      marks.time = part.slice(2) as DrawTime;
+    else if (part.startsWith('h=')) {
+      const href = readHref(part.slice(2));
+      if (href) marks.href = href;
+    } else return null;
   }
-  if (!Object.keys(marks).length) return null;
   if (marks.draw) delete marks.underline;
   if (!marks.draw) delete marks.time;
   if (marks.time === 'medium') delete marks.time;
-  return Object.keys(marks).length ? marks : null;
+  if (Object.keys(marks).length) return marks;
+  return raw.split(',').every((part) => part.startsWith('h=')) ? marks : null;
 }
 
 function flagsOf(marks: Marks): string {
@@ -86,6 +123,7 @@ function flagsOf(marks: Marks): string {
   if (marks.accent) flags.push('c');
   if (marks.draw) flags.push(`d=${marks.draw}`);
   if (marks.draw && marks.time && marks.time !== 'medium') flags.push(`t=${marks.time}`);
+  if (marks.href) flags.push(`h=${encodeURIComponent(marks.href)}`);
   return flags.join(',');
 }
 
@@ -94,12 +132,19 @@ export function marksKey(marks: Marks): string {
 }
 
 export function hasMarks(marks: Marks): boolean {
-  return flagsOf(marks) !== '';
+  return Boolean(
+    marks.bold ||
+    marks.italic ||
+    marks.underline ||
+    marks.strike ||
+    marks.accent ||
+    marks.draw ||
+    marks.href,
+  );
 }
 
 export function classFor(marks: Marks): string {
-  const flags = flagsOf(marks);
-  if (!flags) return '';
+  if (!hasMarks(marks)) return '';
   const classes = ['slate-em'];
   if (marks.bold) classes.push('slate-em--bold');
   if (marks.italic) classes.push('slate-em--italic');
@@ -112,7 +157,16 @@ export function classFor(marks: Marks): string {
 }
 
 function sameMarks(a: Marks, b: Marks): boolean {
-  return flagsOf(a) === flagsOf(b);
+  return (
+    a.bold === b.bold &&
+    a.italic === b.italic &&
+    a.underline === b.underline &&
+    a.strike === b.strike &&
+    a.accent === b.accent &&
+    a.draw === b.draw &&
+    a.time === b.time &&
+    a.href === b.href
+  );
 }
 
 export function mergeRuns(runs: Run[]): Run[] {
@@ -183,7 +237,7 @@ export function toggleMark(marks: Marks, action: MarkAction): Marks {
     delete next.underline;
     return next;
   }
-  if (action === 'draw' || action === 'time') return next;
+  if (action === 'draw' || action === 'time' || action === 'href') return next;
   if (next[action]) delete next[action];
   else next[action] = true;
   if (action === 'underline' && next.underline) {
@@ -212,6 +266,7 @@ export function marksInRange(input: string, start: number, end: number): Marks {
       if (!run.marks.accent) delete seen.accent;
       if (seen.draw !== run.marks.draw) delete seen.draw;
       if (seen.time !== run.marks.time) delete seen.time;
+      if (seen.href !== run.marks.href) delete seen.href;
     }
   }
   return seen ?? {};
@@ -239,6 +294,41 @@ export function applyMark(input: string, start: number, end: number, action: Mar
     if (right < run.text.length) next.push({ text: run.text.slice(right), marks: run.marks });
   }
   return serializeRuns(next);
+}
+
+/** Set or clear a hyperlink on a plain-text range, keeping other marks. */
+export function applyHref(input: string, start: number, end: number, href: string | null): string {
+  if (start === end) return input;
+  const safe = href ? normalizePhraseHref(href) : null;
+  if (href && !safe) return input;
+  const from = Math.min(start, end);
+  const to = Math.max(start, end);
+  const next: Run[] = [];
+  let cursor = 0;
+  for (const run of parseRuns(input)) {
+    const runStart = cursor;
+    const runEnd = cursor + run.text.length;
+    cursor = runEnd;
+    if (runEnd <= from || runStart >= to) {
+      next.push(run);
+      continue;
+    }
+    const left = Math.max(0, from - runStart);
+    const right = Math.min(run.text.length, to - runStart);
+    if (left > 0) next.push({ text: run.text.slice(0, left), marks: run.marks });
+    const marks = { ...run.marks };
+    if (safe) marks.href = safe;
+    else delete marks.href;
+    next.push({ text: run.text.slice(left, right), marks });
+    if (right < run.text.length) next.push({ text: run.text.slice(right), marks: run.marks });
+  }
+  return serializeRuns(next);
+}
+
+/** Drop unsafe phrase links and keep the words, for untrusted schemas. */
+export function sanitizePhraseLinks(input: string): string {
+  if (!input.includes('[[')) return input;
+  return serializeRuns(parseRuns(input));
 }
 
 /**

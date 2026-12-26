@@ -6,6 +6,7 @@
 
 import type { Condition, LogicRule, Schema, ThemeName } from '@/index.js';
 import { themes } from '@/index.js';
+import { sanitizePhraseLinks } from '@/logic/richText.js';
 import { withoutRepeatedOptions } from './uniqueOptions.js';
 
 const MAX_TEXT = 2000;
@@ -24,7 +25,13 @@ function httpsOnly(v: unknown): string | undefined {
 }
 
 function clampText<T>(v: T): T {
-  return typeof v === 'string' && v.length > MAX_TEXT ? (v.slice(0, MAX_TEXT) as T) : v;
+  if (typeof v !== 'string') return v;
+  const clipped = v.length > MAX_TEXT ? v.slice(0, MAX_TEXT) : v;
+  return sanitizePhraseLinks(clipped) as T;
+}
+
+function safeCopy(v: string, max: number): string {
+  return sanitizePhraseLinks(v.slice(0, max));
 }
 
 /** ADR-063 options: short labels, known enum values, real booleans — anything else is dropped. */
@@ -179,9 +186,9 @@ function sanitizeWaveC(next: Record<string, unknown>): void {
       .filter((o): o is Record<string, unknown> => Boolean(o) && typeof o === 'object')
       .slice(0, 30)
       .map((o) => ({
-        label: typeof o.label === 'string' ? o.label.slice(0, 120) : '',
+        label: typeof o.label === 'string' ? safeCopy(o.label, 120) : '',
         value: typeof o.value === 'string' ? o.value.slice(0, 64) : '',
-        ...(typeof o.description === 'string' ? { description: o.description.slice(0, 200) } : {}),
+        ...(typeof o.description === 'string' ? { description: safeCopy(o.description, 200) } : {}),
       }))
       .filter((o) => o.label && o.value);
   } else if ('items' in next) {
@@ -212,7 +219,7 @@ function sanitizeWaveD(next: Record<string, unknown>): void {
           : undefined;
       if (!value || capacity === undefined) return [];
       const slot: Record<string, unknown> = {
-        label: typeof o.label === 'string' ? o.label.slice(0, 120) : '',
+        label: typeof o.label === 'string' ? safeCopy(o.label, 120) : '',
         value,
         capacity,
       };
@@ -221,7 +228,7 @@ function sanitizeWaveD(next: Record<string, unknown>): void {
         if (typeof o[key] === 'string' && /^\d{2}:\d{2}$/.test(o[key] as string))
           slot[key] = o[key];
       }
-      if (typeof o.description === 'string') slot.description = o.description.slice(0, 200);
+      if (typeof o.description === 'string') slot.description = safeCopy(o.description, 200);
       return [slot];
     });
 }
@@ -429,7 +436,12 @@ export function sanitizeUntrustedSchema(schema: Schema): Schema {
       else delete next.logic;
     }
     for (const key of ['rows', 'columns']) {
-      if (Array.isArray(next[key])) next[key] = (next[key] as unknown[]).slice(0, MAX_LIST);
+      if (Array.isArray(next[key])) {
+        next[key] = (next[key] as unknown[]).slice(0, MAX_LIST).map((item) => {
+          if (!isObject(item) || typeof item.label !== 'string') return item;
+          return { ...item, label: clampText(item.label) };
+        });
+      }
     }
     for (const key of ['title', 'subtitle', 'description', 'placeholder', 'cta', 'label']) {
       if (key in next) next[key] = clampText(next[key]);

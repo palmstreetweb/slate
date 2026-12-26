@@ -68,8 +68,8 @@ function sceneAt(step: number): ReadonlyArray<Glow> {
 }
 
 function glowVars(g: Glow): CSSProperties {
+  // A blurred circle of radius r reached about r + 160 (blur 80).
   return {
-    // A blurred circle of radius r reached about r + 160 (blur 80).
     ['--slate-glow-x' as string]: String((g.x / 1080) * 100),
     ['--slate-glow-y' as string]: String((g.y / 1080) * 100),
     ['--slate-glow-k' as string]: String(((g.r + 160) * 2) / BASE),

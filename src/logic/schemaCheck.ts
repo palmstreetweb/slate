@@ -99,7 +99,7 @@ export function checkSchema(questions: ReadonlyArray<Question>): SchemaIssue[] {
     // One issue per id, however many share it.
     if (byId.has(q.id) && !dup.has(q.id)) {
       dup.add(q.id);
-      add(q, 'duplicate_id', `${named(q)} and another question save to the same answer. Delete one and add it back.`);
+      add(q, 'duplicate_id', `${named(q)} shares an answer. Delete one.`);
     }
     byId.set(q.id, q);
   }
@@ -117,7 +117,7 @@ export function checkSchema(questions: ReadonlyArray<Question>): SchemaIssue[] {
         add(
           q,
           'bad_price',
-          `${named(q)}: fix the price${plainText(o.label ?? '').trim() ? ` on “${plainText(o.label).trim()}”` : ''}.`,
+          `${named(q)}: fix the price.`,
         );
     }
     if (q.type === 'number' && badPrice(q.unitPrice, q.unitPriceMax)) {
@@ -129,14 +129,14 @@ export function checkSchema(questions: ReadonlyArray<Question>): SchemaIssue[] {
         serviceAreaPrefixes(q.serviceArea).length <
         q.serviceArea.filter((z) => typeof z === 'string' && z.trim()).length
       ) {
-        add(q, 'bad_service_area', `${named(q)} has a service area entry that isn’t a ZIP or postal code.`);
+        add(q, 'bad_service_area', `${named(q)} has a bad ZIP in the service area.`);
       }
     }
     if (q.type === 'image_pin' && safeImageSrc(q.image, PIN_IMAGE_DATA_MAX) === null) {
-      add(q, 'no_image', `${named(q)} needs a photo to mark. Upload one or paste an https link.`);
+      add(q, 'no_image', `${named(q)} needs a photo to mark.`);
     }
     if (q.type === 'photo_checklist' && !(q.items ?? []).some((i) => i.label?.trim())) {
-      add(q, 'no_items', `${named(q)} has no photos to take. Add at least one.`);
+      add(q, 'no_items', `${named(q)} has no photos to take.`);
     }
     if (q.type === 'availability') {
       // Mirrors logic/availability.ts (kept out of the engine's core, ADR-065).
@@ -153,17 +153,17 @@ export function checkSchema(questions: ReadonlyArray<Question>): SchemaIssue[] {
         !(mins(q.endTime, 1080) - mins(q.startTime, 480) >= slot)
       ) {
         // The studio's own controls can only get the hours wrong; imports can get any of them.
-        add(q, 'bad_grid', `${named(q)} has days or hours the grid can’t use. Check From, Until and Each slot.`);
+        add(q, 'bad_grid', `${named(q)} has days or hours the grid can’t use.`);
       }
     }
     if (q.type === 'location' && (q.center !== undefined || q.radius !== undefined)) {
       const rec = q as unknown as Record<string, unknown>;
       if (geoCenter(rec) === null || geoRadiusKm(rec) === null) {
-        add(q, 'bad_service_area', `${named(q)}: set both your business location and a radius, or clear both.`);
+        add(q, 'bad_service_area', `${named(q)}: set a location and radius, or clear both.`);
       }
     }
     if (q.type === 'picture_choice' && q.display === 'swipe' && !q.multiple) {
-      add(q, 'swipe_single', `${named(q)}: swipe cards need more than one pick. Choose Swipe cards again.`);
+      add(q, 'swipe_single', `${named(q)}: swipe cards need more than one pick.`);
     }
     if (q.type === 'signup_slots') {
       // The rule of signupSlotsOf (logic/signup.ts, kept out of the core; a test checks they agree).
@@ -187,22 +187,26 @@ export function checkSchema(questions: ReadonlyArray<Question>): SchemaIssue[] {
             (x.date !== undefined && !isValidIsoDate(x.date)) ||
             [x.start, x.end].some((t) => t !== undefined && !isValidTime(t)),
         );
-      if (!usable) add(q, 'no_slots', `${named(q)} has no slots. Add one with a name and its spots.`);
+      if (!usable) add(q, 'no_slots', `${named(q)} has no slots.`);
       else if (bad) {
-        add(q, 'bad_slots', `${named(q)} has a slot to fix: each needs a name, 1 to 1,000 spots and a real day and time.`);
+        add(q, 'bad_slots', `${named(q)} has a slot to fix.`);
       }
     }
     if (q.type === 'contact_info' && !contactShown(q).length) {
-      add(q, 'no_fields', `${named(q)} asks for nothing. Turn on name, email or phone.`);
+      add(q, 'no_fields', `${named(q)} asks for nothing.`);
     }
     const key = (q as { prefillKey?: string }).prefillKey?.trim();
     if (key && canPrefill(q)) {
       const lower = key.toLowerCase();
       const other = prefillKeys.get(lower);
       if (!isValidPrefillKey(key)) {
-        add(q, 'bad_prefill_key', `${named(q)} has a link name that can’t be used. Fix it under Fill from link.`);
+        add(q, 'bad_prefill_key', `${named(q)} has a link name that can’t be used.`);
       } else if (other) {
-        add(q, 'bad_prefill_key', `${named(q)} and ${named(other, false)} use the same link name, “${key}”. Rename one.`);
+        add(
+          q,
+          'bad_prefill_key',
+          `${named(q)} and ${named(other, false)} share the link name “${key}”.`,
+        );
       } else {
         prefillKeys.set(lower, q);
       }
@@ -214,7 +218,7 @@ export function checkSchema(questions: ReadonlyArray<Question>): SchemaIssue[] {
       (q.type === 'number' || q.type === 'scale' || q.type === 'date') &&
       (q as Bounds).min > (q as Bounds).max
     ) {
-      add(q, 'bad_bounds', `${named(q)} has a minimum above its maximum, so ${q.type == 'scale' ? 'it runs low to high' : 'neither is used'}. Swap them.`);
+      add(q, 'bad_bounds', `${named(q)} has min above max. Swap them.`);
     }
   }
 
@@ -227,22 +231,22 @@ export function checkSchema(questions: ReadonlyArray<Question>): SchemaIssue[] {
         const target = byId.get(leaf.field);
         const values = 'value' in leaf ? [leaf.value].flat() : [];
         if (!target) {
-          add(q, 'dangling_condition', `${named(q)} has a “${where}” rule that uses a deleted question. Change or remove it.`);
+          add(q, 'dangling_condition', `${named(q)} has a “${where}” rule for a deleted question.`);
         } else if (values.includes(OTHER_VALUE) && !allowsOther(target)) {
-          add(q, 'other_off', `${named(q)} has a rule about “Other” on ${named(target, false)}, but that choice is off.`);
+          add(q, 'other_off', `${named(q)} has an Other rule on ${named(target, false)}.`);
         } else if (
           (values.includes(IN_AREA_VALUE) || values.includes(OUT_OF_AREA_VALUE)) &&
           !checksArea(target, questions)
         ) {
-          add(q, 'area_off', `${named(q)} has a rule about the service area on ${named(target, false)}, which has none set up.`);
+          add(q, 'area_off', `${named(q)} has a service-area rule on ${named(target, false)}.`);
         }
       }
     }
     for (const rule of ('logic' in q && q.logic) || []) {
       if (!byId.has(rule.goTo)) {
-        add(q, 'dangling_jump', `${named(q)} skips to a deleted question. Pick a new place to skip to.`);
+        add(q, 'dangling_jump', `${named(q)} skips to a missing question.`);
       } else if (rule.goTo === q.id) {
-        add(q, 'self_jump', `${named(q)} skips to itself. Pick a new place to skip to.`);
+        add(q, 'self_jump', `${named(q)} skips to itself.`);
       }
     }
   }

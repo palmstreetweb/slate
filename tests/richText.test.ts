@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  applyHref,
   applyMark,
   marksInRange,
+  normalizePhraseHref,
   parseRuns,
   plainText,
   reattachMarks,
+  sanitizePhraseLinks,
   serializeRuns,
 } from '@/logic/richText.js';
 
@@ -63,5 +66,51 @@ describe('richText', () => {
       'Please choose [[d=sweep:all that apply]] first.',
     );
     expect(reattachMarks(old, 'Choose something else.')).toBe('Choose something else.');
+  });
+
+  it('keeps a colon inside marked words', () => {
+    expect(plainText('[[b:Note: read this]]')).toBe('Note: read this');
+    expect(serializeRuns(parseRuns('[[b:Note: read this]]'))).toBe('[[b:Note: read this]]');
+  });
+});
+
+describe('phrase links', () => {
+  it('normalizes web, mail, and phone addresses', () => {
+    expect(normalizePhraseHref('https://jw.org/medical')).toBe('https://jw.org/medical');
+    expect(normalizePhraseHref('http://example.com/a')).toBe('http://example.com/a');
+    expect(normalizePhraseHref('jw.org/medical')).toBe('https://jw.org/medical');
+    expect(normalizePhraseHref('shara-poster.vercel.app/links/results')).toBe(
+      'https://shara-poster.vercel.app/links/results',
+    );
+    expect(normalizePhraseHref('mailto:hello@example.com')).toBe('mailto:hello@example.com');
+    expect(normalizePhraseHref('hello@example.com')).toBe('mailto:hello@example.com');
+    expect(normalizePhraseHref('tel:+1 555 0100')).toBe('tel:+15550100');
+  });
+
+  it('rejects unsafe schemes', () => {
+    expect(normalizePhraseHref('javascript:alert(1)')).toBeNull();
+    expect(normalizePhraseHref('data:text/html,hi')).toBeNull();
+    expect(normalizePhraseHref('vbscript:msgbox(1)')).toBeNull();
+    expect(normalizePhraseHref('file:///etc/passwd')).toBeNull();
+  });
+
+  it('stores a link beside bold and a draw mark', () => {
+    const linked = applyHref('Read the site today.', 9, 13, 'jw.org/medical');
+    expect(linked).toBe('Read the [[h=https%3A%2F%2Fjw.org%2Fmedical:site]] today.');
+    const bold = applyMark(linked, 9, 13, 'bold');
+    expect(bold).toBe('Read the [[b,h=https%3A%2F%2Fjw.org%2Fmedical:site]] today.');
+    const drawn = applyMark(bold, 9, 13, 'circle');
+    expect(drawn).toBe('Read the [[b,d=circle,h=https%3A%2F%2Fjw.org%2Fmedical:site]] today.');
+    expect(marksInRange(drawn, 9, 13).href).toBe('https://jw.org/medical');
+    expect(applyHref(drawn, 9, 13, null)).toBe('Read the [[b,d=circle:site]] today.');
+  });
+
+  it('strips an unsafe stored link and keeps the words', () => {
+    expect(sanitizePhraseLinks('Open [[h=javascript%3Aalert%281%29:this]] now.')).toBe(
+      'Open this now.',
+    );
+    expect(sanitizePhraseLinks('Open [[b,h=javascript%3Aalert%281%29:this]] now.')).toBe(
+      'Open [[b:this]] now.',
+    );
   });
 });

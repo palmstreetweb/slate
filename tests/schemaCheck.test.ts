@@ -57,7 +57,7 @@ describe('checkSchema', () => {
     expect(issues[0]).toMatchObject({ questionId: 'b', kind: 'dangling_condition' });
     // Owners never see internal ids (QA 2026-10): the message names the question by its title.
     expect(issues[0]!.message).toBe(
-      '“y” has a “When to show” rule that uses a deleted question. Change or remove it.',
+      '“y” has a “When to show” rule for a deleted question.',
     );
   });
 
@@ -230,20 +230,20 @@ describe('checkSchema messages are for owners', () => {
       issues.filter((i) => i.questionId === id && i.kind === kind).map((i) => i.message);
     // What the engine does with them (ENG-11): a number or date ignores both limits.
     expect(say('windows', 'bad_bounds')).toEqual([
-      '“How many windows?” has a minimum above its maximum, so neither is used. Swap them.',
+      '“How many windows?” has min above max. Swap them.',
     ]);
-    expect(say('pick_one', 'bad_price')).toEqual(['“Pick a package”: fix the price on “Basic”.']);
+    expect(say('pick_one', 'bad_price')).toEqual(['“Pick a package”: fix the price.']);
     expect(say('job', 'bad_service_area')).toEqual([
-      '“Where’s the job?”: set both your business location and a radius, or clear both.',
+      '“Where’s the job?”: set a location and radius, or clear both.',
     ]);
     expect(say('first_b', 'bad_prefill_key')).toEqual([
-      '“Email?” and “First name (again)?” use the same link name, “FIRST”. Rename one.',
+      '“Email?” and “First name (again)?” share the link name “FIRST”.',
     ]);
     expect(say('details', 'self_jump')).toEqual([
-      '“Tell us more” skips to itself. Pick a new place to skip to.',
+      '“Tell us more” skips to itself.',
     ]);
     expect(say('details', 'other_off')).toEqual([
-      '“Tell us more” has a rule about “Other” on “Pick a package”, but that choice is off.',
+      '“Tell us more” has an Other rule on “Pick a package”.',
     ]);
   });
 
@@ -251,11 +251,11 @@ describe('checkSchema messages are for owners', () => {
     const long = 'Tap the spots on the house where you see damage, and add a note for each one';
     const [pin] = checkSchema([{ id: 'p', type: 'image_pin', title: long }]);
     expect(pin!.message).toBe(
-      '“Tap the spots on the house where you see…” needs a photo to mark. Upload one or paste an https link.',
+      '“Tap the spots on the house where you see…” needs a photo to mark.',
     );
     const [blank] = checkSchema([{ id: 'n', type: 'number', title: '  ', min: 3, max: 1 }]);
     expect(blank!.message).toBe(
-      'A question with no title has a minimum above its maximum, so neither is used. Swap them.',
+      'A question with no title has min above max. Swap them.',
     );
   });
 
@@ -264,10 +264,10 @@ describe('checkSchema messages are for owners', () => {
       checkSchema([{ id: 'x', title: 'Rate us', ...q } as never]).map((i) => i.message);
     // A scale is drawn from the lower number to the higher, so it can still be answered.
     expect(msg({ type: 'scale', min: 10, max: 1 })).toEqual([
-      '“Rate us” has a minimum above its maximum, so it runs low to high. Swap them.',
+      '“Rate us” has min above max. Swap them.',
     ]);
     expect(msg({ type: 'date', min: '2026-12-01', max: '2026-01-01' })).toEqual([
-      '“Rate us” has a minimum above its maximum, so neither is used. Swap them.',
+      '“Rate us” has min above max. Swap them.',
     ]);
     // Only one bound, or none: nothing to say.
     expect(msg({ type: 'number', min: 10 })).toEqual([]);
