@@ -4,7 +4,7 @@
  * schema cache has not refreshed yet.
  */
 
-import { getNeon } from './client.js';
+import { getInviteSendUrl, getNeon } from './client.js';
 import { ensureAuthForDataApi } from './ensureAuth.js';
 import { formatNeonError, userNeonError } from './neonError.js';
 
@@ -105,6 +105,36 @@ export async function addFormCollaboratorRemote(
   } catch (err) {
     console.warn('[slate] add_form_collaborator failed:', formatNeonError(err, 'unknown error'));
     return { ok: false, message: collaboratorErrorMessage(err, 'save') };
+  }
+}
+
+/**
+ * Ask invitesend to email the person who was just added. A missing URL, a
+ * network error, or a Function failure does not undo the collaborator row:
+ * they can still open the form once they sign in. Returns whether mail went out.
+ */
+export async function sendCollaboratorInviteRemote(
+  formId: string,
+  rawEmail: string,
+): Promise<boolean> {
+  const email = normalizeCollaboratorEmail(rawEmail);
+  if (!email) return false;
+  try {
+    const url = getInviteSendUrl();
+    if (!url) return false;
+    const { accessToken } = await ensureAuthForDataApi();
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ formId, email }),
+    });
+    return res.ok;
+  } catch (err) {
+    console.warn('[slate] invite email failed:', formatNeonError(err, 'unknown error'));
+    return false;
   }
 }
 

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import * as submitCopy from '../neon/functions/submit-response/requestIp.js';
 import * as signCopy from '../neon/functions/storage-sign/requestIp.js';
+import * as inviteCopy from '../neon/functions/invite-send/requestIp.js';
 
 // ADR-058: rightmost X-Forwarded-For only, normalized; no XFF means 'noip'.
 
@@ -11,6 +12,7 @@ const headers = (h: Record<string, string>) => (name: string) => h[name.toLowerC
 describe.each([
   ['submit-response', submitCopy],
   ['storage-sign', signCopy],
+  ['invite-send', inviteCopy],
 ])('%s requestIp', (_name, m) => {
   it('the rightmost entry wins; a spoofed first entry is ignored', () => {
     expect(m.clientIp(headers({ 'x-forwarded-for': '1.2.3.4, 203.0.113.7' }))).toBe('203.0.113.7');
@@ -61,6 +63,9 @@ describe('requestIp copies', () => {
   it('are identical apart from the header comment', () => {
     const strip = (p: string) => readFileSync(p, 'utf8').replace(/^\/\*\*[\s\S]*?\*\/\n/, '');
     expect(strip('neon/functions/submit-response/requestIp.ts')).toBe(
+      strip('neon/functions/storage-sign/requestIp.ts'),
+    );
+    expect(strip('neon/functions/invite-send/requestIp.ts')).toBe(
       strip('neon/functions/storage-sign/requestIp.ts'),
     );
   });

@@ -13,6 +13,7 @@ import {
   MAX_COLLABORATORS_PER_FORM,
   normalizeCollaboratorEmail,
   removeFormCollaboratorRemote,
+  sendCollaboratorInviteRemote,
   type FormCollaborator,
 } from '../neon/collaboratorsRemote.js';
 import { getCurrentAuthEmailRemote } from '../neon/formsRemote.js';
@@ -80,6 +81,7 @@ export function ShareCollaborators({ formId, sharedWithMe, onLeftForm }: Props) 
       setError(res.message);
       return;
     }
+    const already = collaborators.some((c) => c.email === res.email);
     setCollaborators((prev) =>
       prev.some((c) => c.email === res.email)
         ? prev
@@ -87,9 +89,12 @@ export function ShareCollaborators({ formId, sharedWithMe, onLeftForm }: Props) 
     );
     setDraft('');
     setAdding(false);
+    const emailed = already ? false : await sendCollaboratorInviteRemote(formId, res.email);
     toast.push({
       title: 'Collaborator added',
-      detail: `${res.email} can now edit this form and view its responses when signed into Slate.`,
+      detail: emailed
+        ? `${res.email} can now edit this form and view its responses. We sent them an invite.`
+        : `${res.email} can now edit this form and view its responses when signed into Slate.`,
       tone: 'success',
       sound: 'success',
     });
