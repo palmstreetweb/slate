@@ -1,0 +1,109 @@
+/* Link Clicks on the Responses page (ADR-080). Studio chrome tokens only. */
+
+[data-slate-forms][data-theme-name='slate'] .slate-rsp .rsp-links {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--chrome-line);
+  border-radius: 12px;
+  background: var(--chrome-panel);
+}
+
+[data-slate-forms][data-theme-name='slate'] .slate-rsp .rsp-links-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 0 10px;
+}
+
+[data-slate-forms][data-theme-name='slate'] .slate-rsp .rsp-links-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--slate-text);
+}
+
+[data-slate-forms][data-theme-name='slate'] .slate-rsp .rsp-links-meta,
+[data-slate-forms][data-theme-name='slate'] .slate-rsp .rsp-links-empty {
+  margin: 0;
+  color: var(--chrome-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+[data-slate-forms][data-theme-name='slate'] .slate-rsp .rsp-links-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+[data-slate-forms][data-theme-name='slate'] .slate-rsp .rsp-links-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  align-items: start;
+  min-width: 0;
+  padding: 8px 0;
+  border-top: 1px solid var(--chrome-line);
+}
+
+[data-slate-forms][data-theme-name='slate'] .slate-rsp .rsp-links-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+[data-slate-forms][data-theme-name='slate'] .slate-rsp .rsp-links-label {
+  color: var(--slate-text);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+[data-slate-forms][data-theme-name='slate'] .slate-rsp .rsp-links-url {
+  color: var(--chrome-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+[data-slate-forms][data-theme-name='slate'] .slate-rsp .rsp-links-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+[data-slate-forms][data-theme-name='slate'] .slate-rsp .rsp-links-n {
+  color: var(--slate-text);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+[data-slate-forms][data-theme-name='slate'] .slate-rsp .rsp-links-pct {
+  color: var(--chrome-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.slate-rsp--phone .rsp-links-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.slate-rsp--phone .rsp-links-stats {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: left;
+}

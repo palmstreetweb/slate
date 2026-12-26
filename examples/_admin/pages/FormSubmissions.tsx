@@ -48,6 +48,8 @@ import { usePhone } from '../responses/hooks.js';
 import { MoreMenu, type MoreMenuItem } from '../responses/MoreMenu.js';
 import { ResponsesInbox } from '../responses/ResponsesInbox.js';
 import { ResponsesSummary } from '../responses/ResponsesSummary.js';
+import { LinkClicks } from '../responses/LinkClicks.js';
+import '../responses/linkClicks.css';
 import { ResponsesSkeleton } from '../responses/ResponsesSkeleton.js';
 import type { ResponsesViewName } from '../responses/types.js';
 import type { MoveSignup } from '../responses/SummaryWaveD.js';
@@ -754,6 +756,7 @@ export function FormSubmissions({ formId }: Props) {
             <MoreMenu items={menuItems} />
           </div>
         </div>
+        {!trashMode && published ? <LinkClicks formId={formId} responses={subs.length} /> : null}
         {body}
       </div>
     </AdminShell>

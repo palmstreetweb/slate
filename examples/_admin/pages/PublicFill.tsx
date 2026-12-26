@@ -37,6 +37,7 @@ import { routeSearchParams } from '../_router.js';
 import { FORM_UNAVAILABLE, LOAD_LATER, LOAD_OFFLINE, SEND_TOO_LONG_HERE } from '../fillCopy.js';
 import { withoutRepeatedOptionsIn } from '../uniqueOptions.js';
 import { withWebRedirects } from '../redirectUrl.js';
+import { onLiveFormLinkClick } from '../linkClickTrack.js';
 
 type Props = { slug: string };
 
@@ -133,6 +134,7 @@ export function PublicFill({ slug }: Props) {
    * after a lost reply returns the stored response instead of a duplicate.
    */
   const submitIdRef = useRef<string | undefined>(undefined);
+  const fillRootRef = useRef<HTMLDivElement>(null);
   const [embed] = useState(readEmbedMode);
   const embedRef = useEmbedHeight(embed);
   const mode = readSlateMode();
@@ -271,6 +273,18 @@ export function PublicFill({ slug }: Props) {
     [form, slug, embed],
   );
 
+  // Live published forms only: record phrase-link clicks without blocking the
+  // browser's own navigation (ADR-080). Preview and the editor never mount this.
+  useEffect(() => {
+    const root = fillRootRef.current;
+    if (!form || closed || !root) return;
+    const onClick = (event: Event) => {
+      onLiveFormLinkClick(event, form.id, readFillUnlockToken(form.id));
+    };
+    root.addEventListener('click', onClick, true);
+    return () => root.removeEventListener('click', onClick, true);
+  }, [form, closed]);
+
   if (loading) {
     return <LoadingScreen label="Loading form" branded={false} embed={embed} />;
   }
@@ -347,7 +361,10 @@ export function PublicFill({ slug }: Props) {
 
   return (
     <div
-      ref={embedRef}
+      ref={(el) => {
+        fillRootRef.current = el;
+        embedRef(el);
+      }}
       className={`slate-public-respond${embedClass}`}
       style={{ minHeight: '100vh' }}
     >

@@ -63,6 +63,8 @@ In the Neon SQL Editor (or `psql` with the **direct** connection string — not 
 22. `neon/migrations/022_slug_server_assigned.sql` (ADR-071): the server assigns every new form's slug; size CHECKs on forms and feedback. See below.
 23. `neon/migrations/023_response_email.sql` (ADR-072): owners can turn on new-response emails per form. Comes with the `notifysend` Function and its schedule. See below.
 24. `neon/migrations/024_owner_settings.sql` (ADR-074): studio settings (color mode, UI theme, size, sounds) follow the account. No Function; apply before or after the site, then refresh the schema cache.
+25. `neon/migrations/025_form_collaborators.sql` (ADR-077): share a live form with another Slate user. Refresh the schema cache after.
+26. `neon/migrations/026_form_link_clicks.sql` (ADR-080): outbound phrase-link clicks. Apply after 025, refresh the schema cache, then redeploy `submitresponse`.
 
 Then **Data API → Refresh schema cache**. Do this after every migration that adds a column or
 changes a function signature — 012 does both (`forms.fill_locked`, `get_form_by_slug` gains
@@ -158,7 +160,7 @@ Set function env (repeatable `--env KEY=VALUE`):
 - Optional Reply-To on every sender: `AUTH_EMAIL_REPLY_TO`, `NOTIFY_EMAIL_REPLY_TO`, `INVITE_REPLY_TO` (default `Palm Street Web <hello@palmstreetweb.com>`)
 - `authemail` and `storagesign`: `NEON_AUTH_URL` (Auth base, for JWKS — storagesign verifies owner JWTs with it, ADR-046)
 - Optional rate limits (ADR-058). Integers only; anything else keeps the default, and each Function logs its effective limits on start. Windows are fixed.
-  - `submitresponse`: `SUBMIT_RATE_IP_OWNER_MAX` (2000 units of 4 KiB per hour, IP + form owner), `SUBMIT_RATE_IP_MAX` (10000 units per hour, IP), `UNLOCK_RATE_PW_MAX` (2000 password attempts per 10 min, IP + owner), `UNLOCK_RATE_PW_IP_MAX` (10000 per 10 min, IP), `UNLOCK_RATE_FAIL_IP_MAX` (500 misses per hour, IP), `UNLOCK_RATE_FAIL_FORM_MAX` (300 misses per hour, form), `FORM_LOOKUP_MISS_MAX` (300 distinct unknown slugs per 10 min, IP; form loads and unlocks, ADR-061)
+  - `submitresponse`: `SUBMIT_RATE_IP_OWNER_MAX` (2000 units of 4 KiB per hour, IP + form owner), `SUBMIT_RATE_IP_MAX` (10000 units per hour, IP), `UNLOCK_RATE_PW_MAX` (2000 password attempts per 10 min, IP + owner), `UNLOCK_RATE_PW_IP_MAX` (10000 per 10 min, IP), `UNLOCK_RATE_FAIL_IP_MAX` (500 misses per hour, IP), `UNLOCK_RATE_FAIL_FORM_MAX` (300 misses per hour, form), `FORM_LOOKUP_MISS_MAX` (300 distinct unknown slugs per 10 min, IP; form loads and unlocks, ADR-061), `CLICK_RATE_IP_OWNER_MAX` (8000 clicks per hour, IP + form owner, ADR-080), `CLICK_RATE_IP_MAX` (20000 clicks per hour, IP)
   - `storagesign`: `STORAGE_SIGN_MAX_BYTES` (32 MiB per file), `STORAGE_SIGN_IP_OWNER_MAX` (8192 units of 256 KiB per hour, public uploads, IP + owner), `STORAGE_SIGN_IP_MAX` (40960 units per hour, IP), `STORAGE_SIGN_DRAFT_USER_MAX` (8192 units per hour, draft uploads, account), `STORAGE_SIGN_READ_USER_MAX` (3000 reads per 10 min, account), `STORAGE_SIGN_READ_IP_MAX` (15000 reads per 10 min, IP), `STORAGE_SIGN_CONTENT_MAX_BYTES` (10485760, largest in-app preview)
   - Retired, no longer read: `SUBMIT_RATE_IP_FORM_MAX`, `SUBMIT_RATE_IP_FORM_WINDOW_SEC`, `SUBMIT_RATE_IP_WINDOW_SEC`, `UNLOCK_RATE_IP_SLUG_*`, `UNLOCK_RATE_IP_MAX`, `UNLOCK_RATE_IP_WINDOW_SEC`, `STORAGE_SIGN_IP_FORM_*`, `STORAGE_SIGN_IP_WINDOW_SEC`, `STORAGE_SIGN_READ_IP_WINDOW_SEC`. Remove any that are set with `--env NAME=`.
 - Object Storage credentials are injected by Neon when Storage is enabled on the branch
