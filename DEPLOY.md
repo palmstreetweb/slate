@@ -9,7 +9,8 @@ Follow [`neon/SETUP.md`](./neon/SETUP.md) in full:
 - [ ] Create Object Storage bucket **`form-uploads`** (private)
 - [ ] Apply `neon/migrations/001_initial.sql` … `010_form_quota.sql`
 - [ ] Refresh Data API schema cache
-- [ ] Deploy Functions: `submitresponse`, `storagesign`, `authemail`, `invitesend` (ADR-030/031/037/079)
+- [ ] Deploy Functions: `submitresponse`, `storagesign`, `authemail`, `invitesend`, `notifysend` (ADR-030/031/037/072/079)
+- [ ] Leave the Neon trigger `response-emails` **disabled** (`neon.ts` has `enabled: false`). If it is still enabled on production, `npx neonctl@latest triggers disable <id> --branch production`. A 5-minute poll keeps Postgres awake. See `neon/SETUP.md` §4 (023).
 - [ ] Function env: `STORAGE_SIGN_*` / `SUBMIT_RATE_*` / `UNLOCK_RATE_*` / `FORM_LOOKUP_MISS_MAX` (optional; names, defaults and units in `neon/SETUP.md` §5, ADR-058), `authemail`: `RESEND_API_KEY` + `NEON_AUTH_URL`, `storagesign`: `NEON_AUTH_URL`
 - [ ] Apply `016_crowd_rate_limits.sql` before redeploying `submitresponse` and `storagesign` (ADR-058)
 - [ ] Apply `017_slug_oracle.sql` and refresh the Data API schema cache before redeploying `submitresponse`, then ship the SPA; apply `018_revoke_get_form_by_slug.sql` 24 h later (ADR-061)

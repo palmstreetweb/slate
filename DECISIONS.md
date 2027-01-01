@@ -1804,6 +1804,8 @@ Decision:
 - Tests: `responseEmail` (token, email, the run: caps across one owner's forms, the day cap, failure and timeout, the run lock, unsubscribe GET/POST/forged), `sharePanelNotify` (the switch). `scripts/check-response-email.ts` runs 023 and the real Function against a throwaway branch: 22/22.
   Revisit when: owners ask for answers in the email, another address, a daily digest, or push; or Resend's limits change.
 
+  Addendum (2027-01-01): the `response-emails` schedule is **off**. A 5-minute poll woke Neon Postgres even when no email was due, and the production compute stayed up around the clock. `neon.ts` keeps the trigger declared with `enabled: false` (`@neon/config` defaults a declared trigger to on if `enabled` is omitted; a trigger omitted from `neon.ts` is left alone on the remote branch). Production is still updated by CLI / console, not by merging this repo, so the live trigger has to be disabled there as well (`neon triggers disable`). Side effect: Share → Email me new responses can still be turned on, and no mail goes out until the schedule is enabled again. `notifysend`, 023, and the unsubscribe routes stay in place. Turning mail back on is `enabled: true` in `neon.ts` plus `neon triggers enable` or `neon deploy`. Sending on submit stays rejected for the reasons above; a later design would have to keep Resend off the hot path and keep the 15-minute grouping.
+
 ## ADR-073 — Titles size to the form, not the window
 
 Date: 2026-11-03

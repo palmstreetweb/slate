@@ -1,7 +1,8 @@
 /**
  * Neon Function: new-response emails to form owners (ADR-072).
  * Deploy: neon functions deploy notifysend --src neon/functions/notify-send
- * Schedule: a Function Trigger, `*\/5 * * * *`, function_path `/run`.
+ * Schedule: a Function Trigger, `*\/5 * * * *`, function_path `/run`. Declared in
+ * neon.ts with `enabled: false` so the 5-minute poll does not keep Postgres awake.
  * Needs migration 023. Env: RESEND_API_KEY, UNSUB_SECRET (≥ 32 characters), NOTIFY_PUBLIC_URL (this
  * Function's own https URL, for the unsubscribe link), optional STUDIO_URL and NOTIFY_EMAIL_FROM.
  *
