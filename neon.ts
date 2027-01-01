@@ -33,13 +33,16 @@ export default defineConfig({
       notifysend: {
         name: 'Slate new-response emails',
         source: './neon/functions/notify-send/index.ts',
-        // ADR-072: every 5 minutes (UTC). Disable it to stop every response email at once.
+        // ADR-072 addendum (2027-01-01): keep the trigger declared so `neon deploy`
+        // can reconcile it, but leave it off. A 5-minute poll wakes Neon Postgres
+        // even when no email is due, and omitted `enabled` defaults to true.
         triggers: [
           {
             type: 'schedule',
             name: 'response-emails',
             cron: '*/5 * * * *',
             functionPath: '/run',
+            enabled: false,
           },
         ],
       },

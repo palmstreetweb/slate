@@ -61,7 +61,7 @@ In the Neon SQL Editor (or `psql` with the **direct** connection string — not 
 20. `neon/migrations/020_signup_slots.sql` (ADR-066)
 21. `neon/migrations/021_storage_quotas.sql` (ADR-067): see below — it comes with a backfill and a deploy order.
 22. `neon/migrations/022_slug_server_assigned.sql` (ADR-071): the server assigns every new form's slug; size CHECKs on forms and feedback. See below.
-23. `neon/migrations/023_response_email.sql` (ADR-072): owners can turn on new-response emails per form. Comes with the `notifysend` Function and its schedule. See below.
+23. `neon/migrations/023_response_email.sql` (ADR-072): owners can turn on new-response emails per form. Comes with the `notifysend` Function. Its 5-minute schedule is declared in `neon.ts` and left **disabled** so Neon Postgres can suspend. See below.
 24. `neon/migrations/024_owner_settings.sql` (ADR-074): studio settings (color mode, UI theme, size, sounds) follow the account. No Function; apply before or after the site, then refresh the schema cache.
 25. `neon/migrations/025_form_collaborators.sql` (ADR-077): share a live form with another Slate user. Refresh the schema cache after.
 26. `neon/migrations/026_form_link_clicks.sql` (ADR-080): outbound phrase-link clicks. Apply after 025, refresh the schema cache, then redeploy `submitresponse`.
@@ -124,12 +124,21 @@ Rollback: the site, then the Functions (previous builds), then 022's rollback bl
 
 023 (ADR-072) lets an owner get an email when responses arrive: Share → **Email me new responses**, per form, off by default, sent only to the account's verified sign-in address, at most one email per form every 15 minutes, with a count and a link (never an answer). Nothing on the submit path changes; `submitresponse` is not redeployed.
 
+The sender is a Neon Function Trigger named `response-emails` (`*/5 * * * *` UTC, `POST /run` on `notifysend`). That poll queries Postgres every 5 minutes even when no email is due, which keeps the compute from suspending. `neon.ts` declares the trigger with `enabled: false`. Merging that file does **not** change the live Neon project: production Functions are deployed with the CLI, and Vercel only ships the SPA. After this change, disable the live trigger (below) or the 5-minute wake continues.
+
 1. Apply 023 (direct connection string), then `npx neonctl@latest data-api refresh-schema --project-id <id> --branch production --database neondb`. Until the cache is refreshed the switch stays hidden.
 2. Deploy `notifysend` (section 5) with `RESEND_API_KEY` (the same key as `authemail`), `UNSUB_SECRET` (`openssl rand -base64 48`; at least 32 characters, never shown to anyone) and `NOTIFY_PUBLIC_URL` (the Function's own https URL, printed by the deploy; the unsubscribe links point at it). Optional: `STUDIO_URL` (default `https://slateforms.vercel.app`), `NOTIFY_EMAIL_FROM`. A run with any of the three missing sends nothing and logs which.
-3. Schedule it: `npx neonctl@latest triggers create --function-slug notifysend --name response-emails --cron '*/5 * * * *' --function-path /run --project-id <id> --branch production`. Confirm one run in `npx neonctl@latest logs query --source function` (a `[notifysend] run` line).
-4. Ship the site (the Share switch).
+3. Leave the schedule **off**. If a trigger named `response-emails` already exists and is enabled:
+   ```bash
+   npx neonctl@latest triggers list --project-id <id> --branch production
+   npx neonctl@latest triggers disable <trigger-id> --project-id <id> --branch production
+   ```
+   Confirm `Enabled` is `false` and `Next Run At` is empty. `npx neonctl@latest deploy` applies the same `enabled: false` from `neon.ts` when the project is linked. Do not omit `enabled`: the config package defaults a declared trigger to on.
+4. Ship the site (the Share switch). While the schedule is off, turning the switch on stores the preference and sends no email.
 
-Caps live in 023 as functions (`response_email_window`, `response_email_owner_day_max` 50, `response_email_day_max` 300 for everyone: response emails share one Resend account with sign-in mail and must never use up its quota). Rollback: `npx neonctl@latest triggers disable <id>` stops every email at once; then the site, then 023's rollback block, then refresh the schema cache. `scripts/check-response-email.ts` runs 023, the real Function and the rollback against a throwaway branch it creates and deletes.
+To turn response emails back on later: set `enabled: true` on the `response-emails` trigger in `neon.ts`, then either `npx neonctl@latest triggers enable <trigger-id> --project-id <id> --branch production` or `npx neonctl@latest deploy`. Confirm one `[notifysend] run` line in `npx neonctl@latest logs query --source function`.
+
+Caps live in 023 as functions (`response_email_window`, `response_email_owner_day_max` 50, `response_email_day_max` 300 for everyone: response emails share one Resend account with sign-in mail and must never use up its quota). Rollback of mail: `npx neonctl@latest triggers disable <id>` stops every email at once; then the site, then 023's rollback block, then refresh the schema cache. `scripts/check-response-email.ts` runs 023, the real Function and the rollback against a throwaway branch it creates and deletes.
 
 Anyone can sign up (Google, magic link, or email code). Each account owns its own forms (ADR-036).
 Each account is capped at **50 forms** including Trash (ADR-038); permanent delete frees a slot.
@@ -154,7 +163,7 @@ Or use `neon.ts` + `npx neonctl@latest deploy` when the project is linked.
 
 Set function env (repeatable `--env KEY=VALUE`):
 
-- `RESEND_API_KEY` — **required** on `authemail`, `invitesend`, and `notifysend`. `submitresponse` sends no email; owners who turn emails on get them from the `notifysend` schedule (ADR-072).
+- `RESEND_API_KEY` — **required** on `authemail`, `invitesend`, and `notifysend`. `submitresponse` sends no email; owners who turn emails on get them from the `notifysend` schedule (ADR-072) only while that trigger is enabled.
 - `invitesend`: `NEON_AUTH_URL` (required, ADR-079), optional `STUDIO_URL`, `INVITE_EMAIL_FROM`, `INVITE_REPLY_TO`
 - `notifysend`: `UNSUB_SECRET` and `NOTIFY_PUBLIC_URL` (required, ADR-072), `STUDIO_URL` and `NOTIFY_EMAIL_FROM` (optional)
 - Optional Reply-To on every sender: `AUTH_EMAIL_REPLY_TO`, `NOTIFY_EMAIL_REPLY_TO`, `INVITE_REPLY_TO` (default `Palm Street Web <hello@palmstreetweb.com>`)
